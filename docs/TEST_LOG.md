@@ -1,0 +1,19 @@
+# Test log
+
+Every failing test is recorded here with its cause and fix (brief §5.3).
+
+| Date | Test | Failure | Cause | Fix |
+|---|---|---|---|---|
+| 2026-12-04 | (development check, before tests existed) valve reference table | Inverse interpolation returned x_v,ref = 45.7 % at λ = 0.9 instead of 48.8 % | Bracket search accepted non-adjacent table rows | `inverse_interp_pairs/3` walks adjacent pairs only; covered by `references:check_table` |
+| 2026-12-04 | run_tests.pl load | Deprecation warning: test files found relative to the working directory | Paths written relative to the root, not to run_tests.pl | Load with `ensure_loaded/1` relative to the test directory |
+| 2026-12-04 | thresholds:edges_high (and every classify/4 test) | `aggregate_all/3`: "severe/0 is not a function" after classify/5 was rewritten on top of the new band/7 | Rows were stored as `Rank-St-Level-Limit-Source`; `-` nests to the left, so `member(R-_, Rows)` bound R to the whole prefix instead of the rank | Rows stored as `row(Rank, Status, Level, Limit, Source)` |
+| 2026-12-04 | test_defaults.pl load | Warning: local `user:exception/3` overrides the import from defaults | `exception/3` is a built-in SWI-Prolog hook in module `user`; a top-level query would call the hook, not the default rules | Renamed to `default_exception/3` (SPEC 3.5 still says `exception/3`; see the open points) |
+| 2026-12-04 | engine tests | "Test succeeded with choicepoint" for `diagnose/3`, which SPEC 4.1 says is det | `conclude/9` was written as alternative clauses split by `Kappa >= Kmin` | `conclude/9` is a single if-then-else; tests now run without warnings. The same rewrite fixed `multi_fault(off)` returning every candidate instead of only the tied top group (new test `single_fault_mode_tied_top`) |
+| 2026-12-04 | full engine (abductive/consistency modes) | `diagnose/3` left a choicepoint whenever candidates existed | `abduction:search/7` and `consistency:max_size/2` used guard clauses that first-argument indexing cannot separate | Rewritten as if-then-else; determinism checked on every handmade case |
+| 2026-12-04 | evidence:weights, evidence:set_takes_best_weight | "weights/2 is not a function" when weights were not given | `option(weights(P, S), Opts, Default)`: `option/3` defaults only single-argument options, so P was bound to the whole default term | Explicit `memberchk/2` with defaults; the engine had masked it because it always passes weights |
+| 2026-12-04 | end_to_end:multi_fault_modes | Expected a tie in deductive-only mode | Evidence is on by default, and it breaks the tie | Test asks for `evidence(off)` |
+| 2026-12-04 | dev set, first run | 42 of 108 cases wrong; Test F mostly `inconsistent_observations` | Noise as a % of the reference value (1 % of N_ref = 30 rpm crosses the 1 % speed alarm) | Noise scaled to each variable's tolerance (dictionary 8.17) |
+| 2026-12-04 | dev set | F_R cases concluded F_D | (a) A borderline casing ΔT gave F_D its primary weight (dictionary 8.18). (b) Safety ranking counted supporting symptoms, so a severe 1X vibration put F_D first (dictionary 8.19, a bug) | Borderline weight capped at the supporting weight; safety ranking and p1 use primary symptoms only |
+| 2026-12-04 | generator after removing cuts | A leftover text fragment gave a syntax error, hidden by `tail` in the shell command; the dev file still regenerated identically | Incomplete edit | Fragment removed; dev file compared byte for byte (identical) |
+| 2026-12-04 | `run_all` (first run on the locked set) | `explain:default_rule/2` unknown | `explain.pl` had relied on module `user` | Import added; logged in `CHANGELOG.md`; full rerun |
+| 2026-12-04 | experiments, by_test | Macro-F1 of Test A = 0.077 | Averaged over all 13 classes although only F_N occurs | Macro-F1 over the classes occurring in the subset (before locking) |

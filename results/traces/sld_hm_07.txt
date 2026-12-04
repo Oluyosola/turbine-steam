@@ -1,0 +1,190 @@
+SLD derivations of fault_rule(R, F, hm_07, Support)
+
+--- derivation: R = m_fl_pressure, F = fl_lubrication
+    Support = [symptom(oil_pressure_low,present(warn))]
+1    ?- fault_rule(_26934,_26936,hm_07,_26940)
+        clause: fault_rule(_27152,_27154,hm_07,_27158) :- fault_rule(_27152,_27154,hm_07,[],_27158)
+        mgu (argument = value): []
+2      ?- fault_rule(_27240,_27242,hm_07,[],_27248)
+          clause: fault_rule(m_fl_pressure,fl_lubrication,hm_07,[],_27540) :- present(hm_07,oil_pressure_low,[],_27556),exclusions_clear(fl_lubrication,hm_07,[],_27572),append([_27556],_27572,_27540)
+          mgu (argument = value): [1=m_fl_pressure,2=fl_lubrication]
+3        ?- present(hm_07,oil_pressure_low,[],_27670)
+            clause: present(hm_07,oil_pressure_low,[],symptom(oil_pressure_low,present(_27954))) :- symptom(hm_07,oil_pressure_low,[],present(_27954))
+            mgu (argument = value): [4=symptom(oil_pressure_low,present(_27934))]
+4          ?- symptom(hm_07,oil_pressure_low,[],present(_28064))
+              clause: symptom(hm_07,oil_pressure_low,[],present(_28286)) :- symptom_detail(hm_07,oil_pressure_low,[],present(_28286),_28298)
+              mgu (argument = value): []
+5            ?- symptom_detail(hm_07,oil_pressure_low,[],present(_28380),_28376)
+                clause: symptom_detail(hm_07,oil_pressure_low,[],present(_28674),_28670) :- nonvar(oil_pressure_low)->once(symptom_detail_(hm_07,oil_pressure_low,[],_28706,_28708)),present(_28674)=_28706,_28670=_28708;symptom_detail_(hm_07,oil_pressure_low,[],present(_28674),_28670)
+                mgu (argument = value): []
+6              ?- nonvar(oil_pressure_low)   [called directly]
+7              ?- symptom_detail_(hm_07,oil_pressure_low,[],_28878,_28880)
+                  clause: symptom_detail_(hm_07,oil_pressure_low,[],_29240,detail(_29246,_29248,_29250)) :- regime_of(hm_07,_29262),symptom_name(oil_pressure_low),evaluated(hm_07,oil_pressure_low,_29262),raw_status(hm_07,oil_pressure_low,_29262,[],_29300,detail(_29246,_29248,_29310)),apply_exceptions(hm_07,oil_pressure_low,[],_29300,_29240,_29330),append(_29310,_29330,_29250)
+                  mgu (argument = value): [5=detail(_29226,_29228,_29230)]
+8                ?- regime_of(hm_07,_29434)
+                    clause: regime_of(hm_07,_29616) :- case(hm_07,_29616,_29624)
+                    mgu (argument = value): []
+9                  ?- case(hm_07,_29696,_29698)
+                      clause: case(hm_07,full_load,[multi]) :- true
+                      mgu (argument = value): [2=full_load,3=[multi]]
+10               ?- symptom_name(oil_pressure_low)
+                    clause: symptom_name(oil_pressure_low) :- banded(oil_pressure_low,_30140,_30142)
+                    mgu (argument = value): []
+11                 ?- banded(oil_pressure_low,_30214,_30216)
+                      clause: banded(oil_pressure_low,p_o,[low]) :- true
+                      mgu (argument = value): [2=p_o,3=[low]]
+12               ?- evaluated(hm_07,oil_pressure_low,full_load)
+                    clause: evaluated(hm_07,oil_pressure_low,full_load) :- applicable(oil_pressure_low,full_load),\+extra_condition_fails(hm_07,oil_pressure_low,_30714)
+                    mgu (argument = value): []
+13                 ?- applicable(oil_pressure_low,full_load)
+                      clause: applicable(oil_pressure_low,full_load) :- symptom_name(oil_pressure_low),\+steady_only(oil_pressure_low),atom(full_load)
+                      mgu (argument = value): []
+14                   ?- symptom_name(oil_pressure_low)
+                        clause: symptom_name(oil_pressure_low) :- banded(oil_pressure_low,_31208,_31210)
+                        mgu (argument = value): []
+15                     ?- banded(oil_pressure_low,_31282,_31284)
+                          clause: banded(oil_pressure_low,p_o,[low]) :- true
+                          mgu (argument = value): [2=p_o,3=[low]]
+16                   ?- atom(full_load)   [called directly]
+17               ?- raw_status(hm_07,oil_pressure_low,full_load,[],_31620,detail(_31626,_31628,_31630))
+                    clause: raw_status(hm_07,oil_pressure_low,full_load,[],_31910,detail(_31916,_31918,_31920)) :- banded(oil_pressure_low,_31932,_31934),trust(oil_pressure_low,_31946),key_status(hm_07,_31932,_31934,full_load,[],_31946,_31910,detail(_31916,_31918,_31920))
+                    mgu (argument = value): []
+18                 ?- banded(oil_pressure_low,_32044,_32046)
+                      clause: banded(oil_pressure_low,p_o,[low]) :- true
+                      mgu (argument = value): [2=p_o,3=[low]]
+19                 ?- trust(oil_pressure_low,_32332)
+                      clause: trust(oil_pressure_low,trusted) :- \+sensor_symptom(oil_pressure_low)
+                      mgu (argument = value): [2=trusted]
+20                 ?- key_status(hm_07,p_o,[low],full_load,[],trusted,_32596,detail(_32602,_32604,_32606))
+                      clause: key_status(hm_07,p_o,[low],full_load,[],trusted,_33092,detail(_33098,_33100,_33102)) :- key_inputs(p_o,_33114),missing(hm_07,_33114,_33128),(_33128\==[]->_33092=unknown,detail(_33098,_33100,_33102)=detail(none,none,[missing(_33128)]);key_value(hm_07,p_o,_33202)->option(threshold_scale(_33220),[],1.0),band(p_o,[low],full_load,_33202,_33220,_33240,_33242),discount(hm_07,trusted,_33114,[],_33240,_33092,_33264),detail(_33098,_33100,_33102)=detail(_33202,_33242,_33264);_33092=unknown,detail(_33098,_33100,_33102)=detail(none,none,[not_computable(p_o)]))
+                      mgu (argument = value): []
+21                   ?- key_inputs(p_o,_33376)
+                        clause: key_inputs(p_o,[p_o]) :- variable(p_o,_33580,_33582,_33584,_33586)
+                        mgu (argument = value): [2=[p_o]]
+22                     ?- variable(p_o,'P_o','Lube-oil header pressure','bar(g)',m)   [called directly]
+23                   ?- missing(hm_07,[p_o],_33692)
+                        clause: missing(hm_07,[p_o],_33894) :- exclude(observed(hm_07),[p_o],_33894)
+                        mgu (argument = value): []
+24                     ?- exclude(observed(hm_07),[p_o],[])   [called directly]
+25                   ?- key_value(hm_07,p_o,_34026)
+                        clause: key_value(hm_07,p_o,_34242) :- variable(p_o,_34254,_34256,_34258,_34260),obs(hm_07,p_o,_34242)
+                        mgu (argument = value): []
+26                     ?- variable(p_o,'P_o','Lube-oil header pressure','bar(g)',m)   [called directly]
+27                     ?- obs(hm_07,p_o,_34390)
+                          clause: obs(hm_07,p_o,0.9) :- true
+                          mgu (argument = value): [3=0.9]
+28                   ?- option(threshold_scale(1.0),[],1.0)   [called directly]
+29                   ?- band(p_o,[low],full_load,0.9,1.0,present(warn),threshold(p_o,warn,1.0,assumption))   [called directly]
+30                   ?- discount(hm_07,trusted,[p_o],[],present(warn),_35028,_35030)
+                        clause: discount(hm_07,trusted,[p_o],[],present(warn),_35308,_35310) :- suspects(hm_07,[p_o],[],_35326),discounted(_35326,present(warn),_35308,_35310)
+                        mgu (argument = value): []
+31                     ?- suspects(hm_07,[p_o],[],[])   [called directly]
+32                     ?- discounted([],present(warn),_35514,_35516)
+                          clause: discounted([],present(warn),present(warn),[]) :- true
+                          mgu (argument = value): [3=present(warn),4=[]]
+33                   ?- detail(0.9,threshold(p_o,warn,1.0,assumption),[])=detail(0.9,threshold(p_o,warn,1.0,assumption),[])   [called directly]
+34               ?- apply_exceptions(hm_07,oil_pressure_low,[],present(warn),present(warn),[])   [called directly]
+35               ?- append([],[],[])   [called directly]
+36             ?- present(warn)=present(warn)   [called directly]
+37             ?- detail(0.9,threshold(p_o,warn,1.0,assumption),[])=detail(0.9,threshold(p_o,warn,1.0,assumption),[])   [called directly]
+38       ?- exclusions_clear(fl_lubrication,hm_07,[],_36026)
+            clause: exclusions_clear(fl_lubrication,hm_07,[],_36336) :- findall(_36354-_36356,(excludes(fl_lubrication,_36354),symptom(hm_07,_36354,[],_36356)),_36350),\+memberchk(_36398-present(_36404),_36350),findall(unverified_exclusion(_36354),(member(_36354-_36356,_36350),_36356\==absent),_36336)
+            mgu (argument = value): []
+39         ?- findall(_36054-_36056,(excludes(fl_lubrication,_36054),symptom(hm_07,_36054,[],_36056)),[])   [called directly]
+40         ?- findall(unverified_exclusion(_36054),(member(_36054-_36056,[]),_36056\==absent),[])   [called directly]
+41       ?- append([symptom(oil_pressure_low,present(warn))],[],[symptom(oil_pressure_low,present(warn))])   [called directly]
+
+--- derivation: R = m_fc_vacuum, F = fc_condenser
+    Support = [symptom(exhaust_pressure_high,present(warn))]
+1    ?- fault_rule(_26934,_26936,hm_07,_26940)
+        clause: fault_rule(_27152,_27154,hm_07,_27158) :- fault_rule(_27152,_27154,hm_07,[],_27158)
+        mgu (argument = value): []
+2      ?- fault_rule(_27240,_27242,hm_07,[],_27248)
+          clause: fault_rule(m_fc_vacuum,fc_condenser,hm_07,[],_27540) :- present(hm_07,exhaust_pressure_high,[],_27556),exclusions_clear(fc_condenser,hm_07,[],_27572),append([_27556],_27572,_27540)
+          mgu (argument = value): [1=m_fc_vacuum,2=fc_condenser]
+3        ?- present(hm_07,exhaust_pressure_high,[],_27670)
+            clause: present(hm_07,exhaust_pressure_high,[],symptom(exhaust_pressure_high,present(_27954))) :- symptom(hm_07,exhaust_pressure_high,[],present(_27954))
+            mgu (argument = value): [4=symptom(exhaust_pressure_high,present(_27934))]
+4          ?- symptom(hm_07,exhaust_pressure_high,[],present(_28064))
+              clause: symptom(hm_07,exhaust_pressure_high,[],present(_28286)) :- symptom_detail(hm_07,exhaust_pressure_high,[],present(_28286),_28298)
+              mgu (argument = value): []
+5            ?- symptom_detail(hm_07,exhaust_pressure_high,[],present(_28380),_28376)
+                clause: symptom_detail(hm_07,exhaust_pressure_high,[],present(_28674),_28670) :- nonvar(exhaust_pressure_high)->once(symptom_detail_(hm_07,exhaust_pressure_high,[],_28706,_28708)),present(_28674)=_28706,_28670=_28708;symptom_detail_(hm_07,exhaust_pressure_high,[],present(_28674),_28670)
+                mgu (argument = value): []
+6              ?- nonvar(exhaust_pressure_high)   [called directly]
+7              ?- symptom_detail_(hm_07,exhaust_pressure_high,[],_28878,_28880)
+                  clause: symptom_detail_(hm_07,exhaust_pressure_high,[],_29240,detail(_29246,_29248,_29250)) :- regime_of(hm_07,_29262),symptom_name(exhaust_pressure_high),evaluated(hm_07,exhaust_pressure_high,_29262),raw_status(hm_07,exhaust_pressure_high,_29262,[],_29300,detail(_29246,_29248,_29310)),apply_exceptions(hm_07,exhaust_pressure_high,[],_29300,_29240,_29330),append(_29310,_29330,_29250)
+                  mgu (argument = value): [5=detail(_29226,_29228,_29230)]
+8                ?- regime_of(hm_07,_29434)
+                    clause: regime_of(hm_07,_29616) :- case(hm_07,_29616,_29624)
+                    mgu (argument = value): []
+9                  ?- case(hm_07,_29696,_29698)
+                      clause: case(hm_07,full_load,[multi]) :- true
+                      mgu (argument = value): [2=full_load,3=[multi]]
+10               ?- symptom_name(exhaust_pressure_high)
+                    clause: symptom_name(exhaust_pressure_high) :- banded(exhaust_pressure_high,_30140,_30142)
+                    mgu (argument = value): []
+11                 ?- banded(exhaust_pressure_high,_30214,_30216)
+                      clause: banded(exhaust_pressure_high,p_ex,[high]) :- true
+                      mgu (argument = value): [2=p_ex,3=[high]]
+12               ?- evaluated(hm_07,exhaust_pressure_high,full_load)
+                    clause: evaluated(hm_07,exhaust_pressure_high,full_load) :- applicable(exhaust_pressure_high,full_load),\+extra_condition_fails(hm_07,exhaust_pressure_high,_30714)
+                    mgu (argument = value): []
+13                 ?- applicable(exhaust_pressure_high,full_load)
+                      clause: applicable(exhaust_pressure_high,full_load) :- symptom_name(exhaust_pressure_high),\+steady_only(exhaust_pressure_high),atom(full_load)
+                      mgu (argument = value): []
+14                   ?- symptom_name(exhaust_pressure_high)
+                        clause: symptom_name(exhaust_pressure_high) :- banded(exhaust_pressure_high,_31208,_31210)
+                        mgu (argument = value): []
+15                     ?- banded(exhaust_pressure_high,_31282,_31284)
+                          clause: banded(exhaust_pressure_high,p_ex,[high]) :- true
+                          mgu (argument = value): [2=p_ex,3=[high]]
+16                   ?- atom(full_load)   [called directly]
+17               ?- raw_status(hm_07,exhaust_pressure_high,full_load,[],_31620,detail(_31626,_31628,_31630))
+                    clause: raw_status(hm_07,exhaust_pressure_high,full_load,[],_31910,detail(_31916,_31918,_31920)) :- banded(exhaust_pressure_high,_31932,_31934),trust(exhaust_pressure_high,_31946),key_status(hm_07,_31932,_31934,full_load,[],_31946,_31910,detail(_31916,_31918,_31920))
+                    mgu (argument = value): []
+18                 ?- banded(exhaust_pressure_high,_32044,_32046)
+                      clause: banded(exhaust_pressure_high,p_ex,[high]) :- true
+                      mgu (argument = value): [2=p_ex,3=[high]]
+19                 ?- trust(exhaust_pressure_high,_32332)
+                      clause: trust(exhaust_pressure_high,trusted) :- \+sensor_symptom(exhaust_pressure_high)
+                      mgu (argument = value): [2=trusted]
+20                 ?- key_status(hm_07,p_ex,[high],full_load,[],trusted,_32596,detail(_32602,_32604,_32606))
+                      clause: key_status(hm_07,p_ex,[high],full_load,[],trusted,_33092,detail(_33098,_33100,_33102)) :- key_inputs(p_ex,_33114),missing(hm_07,_33114,_33128),(_33128\==[]->_33092=unknown,detail(_33098,_33100,_33102)=detail(none,none,[missing(_33128)]);key_value(hm_07,p_ex,_33202)->option(threshold_scale(_33220),[],1.0),band(p_ex,[high],full_load,_33202,_33220,_33240,_33242),discount(hm_07,trusted,_33114,[],_33240,_33092,_33264),detail(_33098,_33100,_33102)=detail(_33202,_33242,_33264);_33092=unknown,detail(_33098,_33100,_33102)=detail(none,none,[not_computable(p_ex)]))
+                      mgu (argument = value): []
+21                   ?- key_inputs(p_ex,_33376)
+                        clause: key_inputs(p_ex,[p_ex]) :- variable(p_ex,_33580,_33582,_33584,_33586)
+                        mgu (argument = value): [2=[p_ex]]
+22                     ?- variable(p_ex,'P_ex','Exhaust (condenser) pressure','kPa(a)',m)   [called directly]
+23                   ?- missing(hm_07,[p_ex],_33692)
+                        clause: missing(hm_07,[p_ex],_33894) :- exclude(observed(hm_07),[p_ex],_33894)
+                        mgu (argument = value): []
+24                     ?- exclude(observed(hm_07),[p_ex],[])   [called directly]
+25                   ?- key_value(hm_07,p_ex,_34020)
+                        clause: key_value(hm_07,p_ex,_34236) :- variable(p_ex,_34248,_34250,_34252,_34254),obs(hm_07,p_ex,_34236)
+                        mgu (argument = value): []
+26                     ?- variable(p_ex,'P_ex','Exhaust (condenser) pressure','kPa(a)',m)   [called directly]
+27                     ?- obs(hm_07,p_ex,_34384)
+                          clause: obs(hm_07,p_ex,18) :- true
+                          mgu (argument = value): [3=18]
+28                   ?- option(threshold_scale(1.0),[],1.0)   [called directly]
+29                   ?- band(p_ex,[high],full_load,18,1.0,present(warn),threshold(p_ex,warn,15.0,assumption))   [called directly]
+30                   ?- discount(hm_07,trusted,[p_ex],[],present(warn),_35010,_35012)
+                        clause: discount(hm_07,trusted,[p_ex],[],present(warn),_35290,_35292) :- suspects(hm_07,[p_ex],[],_35308),discounted(_35308,present(warn),_35290,_35292)
+                        mgu (argument = value): []
+31                     ?- suspects(hm_07,[p_ex],[],[])   [called directly]
+32                     ?- discounted([],present(warn),_35496,_35498)
+                          clause: discounted([],present(warn),present(warn),[]) :- true
+                          mgu (argument = value): [3=present(warn),4=[]]
+33                   ?- detail(18,threshold(p_ex,warn,15.0,assumption),[])=detail(18,threshold(p_ex,warn,15.0,assumption),[])   [called directly]
+34               ?- apply_exceptions(hm_07,exhaust_pressure_high,[],present(warn),present(warn),[])   [called directly]
+35               ?- append([],[],[])   [called directly]
+36             ?- present(warn)=present(warn)   [called directly]
+37             ?- detail(18,threshold(p_ex,warn,15.0,assumption),[])=detail(18,threshold(p_ex,warn,15.0,assumption),[])   [called directly]
+38       ?- exclusions_clear(fc_condenser,hm_07,[],_36008)
+            clause: exclusions_clear(fc_condenser,hm_07,[],_36318) :- findall(_36336-_36338,(excludes(fc_condenser,_36336),symptom(hm_07,_36336,[],_36338)),_36332),\+memberchk(_36380-present(_36386),_36332),findall(unverified_exclusion(_36336),(member(_36336-_36338,_36332),_36338\==absent),_36318)
+            mgu (argument = value): []
+39         ?- findall(_36036-_36038,(excludes(fc_condenser,_36036),symptom(hm_07,_36036,[],_36038)),[])   [called directly]
+40         ?- findall(unverified_exclusion(_36036),(member(_36036-_36038,[]),_36038\==absent),[])   [called directly]
+41       ?- append([symptom(exhaust_pressure_high,present(warn))],[],[symptom(exhaust_pressure_high,present(warn))])   [called directly]
+
