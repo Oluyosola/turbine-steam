@@ -1,0 +1,14 @@
+true_class,fv_valve,fb_bearing,fl_lubrication,fs_seal,fg_governor,fr_rotor,fc_condenser,fe_fouling,ft_steam_condition,fd_water_induction,fi_instrument,fo_overspeed,fn_normal,insufficient_evidence,inconsistent_observations
+fv_valve,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+fb_bearing,0,19,7,0,0,10,0,0,0,0,1,0,0,0,0
+fl_lubrication,0,2,17,0,0,1,0,0,0,1,1,0,0,1,0
+fs_seal,0,0,3,14,0,0,0,0,0,0,0,0,2,0,0
+fg_governor,4,0,0,0,16,0,0,0,0,0,0,7,0,0,0
+fr_rotor,0,8,0,0,0,16,0,0,0,10,0,0,0,0,0
+fc_condenser,0,0,0,0,0,0,15,1,0,0,0,0,0,0,0
+fe_fouling,2,0,0,0,0,0,0,19,2,0,0,0,0,0,0
+ft_steam_condition,0,0,0,0,0,0,0,0,17,3,0,0,0,0,0
+fd_water_induction,0,0,0,0,0,2,0,0,0,14,0,0,0,0,0
+fi_instrument,0,0,0,0,0,0,0,0,0,0,34,0,0,0,0
+fo_overspeed,0,0,0,0,3,0,0,0,0,0,0,12,0,1,0
+fn_normal,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

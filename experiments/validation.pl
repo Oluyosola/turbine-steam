@@ -5,13 +5,13 @@
 writes `docs/validation/snapshot_<Tag>.txt` with:
   - the SHA-256 of data/cases_locked.pl;
   - the SHA-256 of every file of the historical results (`results/`, excluding
-    `results/v2/` and any `results/repro_*` directory);
+    `results/v2/`, `results/validation/` and any `results/repro_*` directory);
   - a behaviour fingerprint per configuration C1-C7: the SHA-256 of the
     concatenated per-case SHA-256 of the full result term (status, diagnoses,
     ranking, trace, plan) over the original cases (the 12 original handmade
     cases, the 108 development cases and the 300 locked cases).
 
-Per-case hashes are written to `results/v2/validation/behaviour_<Tag>.csv` so a
+Per-case hashes are written to `results/validation/behaviour_<Tag>.csv` so a
 difference can be located. CPU time is not part of the result term, so the
 fingerprint is deterministic.
 */
@@ -50,11 +50,12 @@ file_sha256(File, Hex) :-
     hash_atom(H, Hex).
 
 %! historical_result_files(-Files) is det.
-%  Every regular file under results/ except results/v2/ and results/repro_*/.
+%  Every regular file under results/ except results/v2/, results/validation/ and results/repro_*/.
 historical_result_files(Files) :-
     findall(F, ( directory_member('results', F, [recursive(true)]),
                  exists_file(F),
                  \+ sub_atom(F, 0, _, _, 'results/v2/'),
+                 \+ sub_atom(F, 0, _, _, 'results/validation/'),
                  \+ sub_atom(F, 0, _, _, 'results/repro_') ),
             F0),
     msort(F0, Files).
@@ -86,9 +87,9 @@ snapshot(Tag) :-
     load_cases('data/cases_dev.pl'),
     load_cases('data/cases_locked.pl'),
     make_directory_path('docs/validation'),
-    make_directory_path('results/v2/validation'),
+    make_directory_path('results/validation'),
     format(atom(Out), 'docs/validation/snapshot_~w.txt', [Tag]),
-    format(atom(BOut), 'results/v2/validation/behaviour_~w.csv', [Tag]),
+    format(atom(BOut), 'results/validation/behaviour_~w.csv', [Tag]),
     file_sha256('data/cases_locked.pl', LockedHex),
     historical_result_files(Files),
     findall(C, original_case(C), OC), length(OC, NOC),

@@ -1,0 +1,41 @@
+Explanation for case hm_empty (stated regime: full_load)
+
+1. Observations (0): .
+2. Missing core variables (treated as unknown, never as normal): p_in, t_in, p_1, p_ex, t_ex, m_s, n_r, p_sh, p_o, t_b, t_l_in, t_l_out, dp_v, x_v, sigma_n, v_rms, a_rms, f_v, eta_t, dt_case, z_ax, w_oil, p_gl.
+3. Sensor check: no frozen, impossible, disagreeing or residual-inconsistent sensor.
+4. Symptom valve_flow_residual_high: unknown (input missing or untrusted).
+5. Symptom speed_hunting: unknown (input missing or untrusted).
+6. Symptom speed_offset: unknown (input missing or untrusted).
+7. Symptom bearing_temp_high: unknown (input missing or untrusted).
+8. Symptom oil_pressure_low: unknown (input missing or untrusted).
+9. Symptom oil_temp_high: unknown (input missing or untrusted).
+10. Symptom oil_temp_rise_high: unknown (input missing or untrusted).
+11. Symptom hf_accel_high: unknown (input missing or untrusted).
+12. Symptom water_in_oil_high: unknown (input missing or untrusted).
+13. Symptom gland_pressure_abnormal: unknown (input missing or untrusted).
+14. Symptom exhaust_pressure_high: unknown (input missing or untrusted).
+15. Symptom exhaust_temp_high: unknown (input missing or untrusted).
+16. Symptom efficiency_drop: unknown (input missing or untrusted).
+17. Symptom stage_pressure_residual_high: unknown (input missing or untrusted).
+18. Symptom stage_pressure_residual_low: unknown (input missing or untrusted).
+19. Symptom axial_shift: unknown (input missing or untrusted).
+20. Symptom low_superheat: unknown (input missing or untrusted).
+21. Symptom casing_dt_high: unknown (input missing or untrusted).
+22. Symptom overspeed: unknown (input missing or untrusted).
+23. Symptom sensor_disagreement: unknown (input missing or untrusted).
+24. Symptom power_residual_high: unknown (input missing or untrusted).
+25. Symptom inlet_out_of_range: unknown (input missing or untrusted).
+26. Symptom vibration_high_1x_2x: unknown (input missing or untrusted).
+27. Symptom subsync_whirl: unknown (input missing or untrusted).
+28. Symptom drain_alarm: unknown (input missing or untrusted); from flag drain_alarm.
+29. Symptom frozen: unknown (input missing or untrusted); from flag frozen_vars.
+30. Symptom trip_not_effective: unknown (input missing or untrusted).
+31. Symptom impossible_value: unknown (input missing or untrusted); against the physical ranges.
+32. Default d1 holds: Low steam flow or shaft power relative to the full-load reference is abnormal.
+33. Default d2 holds: Vibration above the alarm limit indicates a mechanical symptom.
+34. Default d3 holds: High exhaust pressure indicates a condenser fault.
+35. Default d5 holds: A sensor reading is trusted.
+36. Abduction: no set of at most the allowed size explains every present symptom.
+37. Consistency check: conflict sets []; rejected candidates [].
+38. Observation coverage kappa = 0.000 (minimum 0.8 for a normal conclusion; suspect sensors excluded: []).
+39. Conclusion: insufficient evidence: the system does not conclude normal operation.
