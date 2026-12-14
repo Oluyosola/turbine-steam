@@ -21,3 +21,4 @@
 :- ensure_loaded(test_planner).
 :- ensure_loaded(test_end_to_end).
 :- ensure_loaded(test_cuts).
+:- ensure_loaded(test_metrics).

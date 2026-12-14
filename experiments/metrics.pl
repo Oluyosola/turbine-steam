@@ -3,7 +3,11 @@
             case_outcome/4,
             summarise/2,
             per_class/2,
-            confusion/2
+            confusion/2,
+            per_class_ext/2,
+            summarise_ext/2,
+            outcome_type/2,
+            ambiguity_summary/2
           ]).
 
 /** <module> Evaluation metrics (dictionary 5.8, eqs. 36-43 and 52-55)
@@ -34,7 +38,9 @@ classes(Cs) :-
     findall(F, fault_class(F, _, _), Cs).
 
 %! case_outcome(+Case, +Config, +Opts, -Outcome) is det.
-%  Diagnoses Case under Config and scores the result.
+%  Diagnoses Case under Config and scores the result. Info also carries
+%  diagnoses-Ds (the concluded fault sets, used by the ambiguity metrics; added
+%  in the technical-validation phase, no effect on the original metrics).
 case_outcome(C, config(Modes, Opts0), _, outcome(C, Label, Pred, Info)) :-
     label(C, Label),
     statistics(cputime, T0),
@@ -58,8 +64,9 @@ case_outcome(C, config(Modes, Opts0), _, outcome(C, Label, Pred, Info)) :-
         expected_actions(C, Exp),
         ( As == Exp -> Match = true ; Match = false )
     ),
+    R = result(_, _, Diagnoses, _, _, _),
     Info = [status-St, answered-Ans, cand_hit-Hit, explained-Expl, plan-PlanFlag,
-            plan_valid-Valid, actions_match-Match, ms-Ms].
+            plan_valid-Valid, actions_match-Match, ms-Ms, diagnoses-Diagnoses].
 
 info(outcome(_, _, _, I), K, V) :- memberchk(K-V, I).
 
@@ -145,3 +152,122 @@ ratio(A, B, R) :-
 ratio_na(A, B, R) :-
     D is B,
     (   D =:= 0 -> R = na ; R is A / D ).
+
+%  ---------------------------------------------------------------------------
+%  Extensions added in the technical-validation phase (docs/METRICS_AUDIT.md).
+%  The predicates above are unchanged; their outputs are the historical metrics.
+%  ---------------------------------------------------------------------------
+
+%! per_class_ext(+Outcomes, -Rows) is det.
+%  As per_class/2 with per-class accuracy appended (eq. 36):
+%  row(Class, TP, FP, FN, TN, Precision, Recall, F1, Accuracy),
+%  Accuracy = (TP + TN) / N, 0 when N = 0.
+%  Example: two outcomes, one correct [fb_bearing] and one [fl_lubrication]
+%  predicted as [fb_bearing], give for fb_bearing TP 1, FP 1, TN 0, accuracy 0.5.
+per_class_ext(Os, Rows) :-
+    length(Os, N),
+    per_class(Os, Rows0),
+    findall(row(Cl, TP, FP, FN, TN, P, R, F1, Acc),
+            ( member(row(Cl, TP, FP, FN, TN, P, R, F1), Rows0),
+              ratio(TP + TN, N, Acc) ),
+            Rows).
+
+%! summarise_ext(+Outcomes, -Summary) is det.
+%  summarise/2 followed by: macro_accuracy (mean per-class accuracy over the
+%  classes that occur in the labels or predictions, the same class set as
+%  macro_f1) and the ambiguity-aware metrics of ambiguity_summary/2.
+summarise_ext(Os, S) :-
+    summarise(Os, S0),
+    per_class_ext(Os, Rows),
+    findall(A, ( member(row(_, TP, FP, FN, _, _, _, _, A), Rows), TP + FP + FN > 0 ), As),
+    sum_list(As, SA), length(As, KA), ratio(SA, KA, MacroAcc),
+    ambiguity_summary(Os, Amb),
+    append([S0, [macro_accuracy-MacroAcc], Amb], S).
+
+%! outcome_type(+Outcome, -Type) is det.
+%  The kind of conclusion the system reached, independent of the label:
+%    normal                     status normal
+%    single                     one concluded set with one fault
+%    unambiguous_multi          one concluded set with several faults
+%    alt_single                 several tied sets, all single faults
+%    alt_multi                  several tied sets, at least one with several faults
+%    insufficient_evidence      abstained: too little evidence
+%    inconsistent_observations  abstained: no consistent explanation
+%  The system produces diagnostic conclusions, not confirmed physical faults.
+outcome_type(O, T) :-
+    info(O, status, St),
+    (   St == diagnosed
+    ->  info(O, diagnoses, Ds),
+        diagnosed_type(Ds, T)
+    ;   T = St
+    ).
+
+diagnosed_type([H], T) :-
+    (   H = [_] -> T = single ; T = unambiguous_multi ).
+diagnosed_type(Ds, T) :-
+    Ds = [_, _|_],
+    (   forall(member(H, Ds), H = [_]) -> T = alt_single ; T = alt_multi ).
+
+unambiguous_type(T) :- memberchk(T, [normal, single, unambiguous_multi]).
+ambiguous_type(T)   :- memberchk(T, [alt_single, alt_multi]).
+abstained_type(T)   :- memberchk(T, [insufficient_evidence, inconsistent_observations]).
+
+%  The concluded sets of an outcome: [[fn_normal]] for normal, [] when abstained.
+concluded_sets(O, Ds) :-
+    outcome_type(O, T),
+    (   T == normal -> Ds = [[fn_normal]]
+    ;   abstained_type(T) -> Ds = []
+    ;   info(O, diagnoses, Ds)
+    ).
+
+%! ambiguity_summary(+Outcomes, -Summary) is det.
+%  Ambiguity-aware metrics (docs/METRICS_AUDIT.md §3). Denominators:
+%    strict_exact_match         correct unambiguous conclusions / all cases
+%    unambiguous_accuracy       correct unambiguous conclusions / unambiguous conclusions
+%    ambiguous_hit_rate         ambiguous conclusions whose tied sets include the label
+%                               / ambiguous conclusions
+%    ambiguity_rate             ambiguous conclusions / all cases
+%    abstention_rate            abstentions / all cases (split into
+%                               insufficient_rate and inconsistent_rate)
+%    mean_tie_size              mean number of tied sets / ambiguous conclusions
+%    uniform_choice_exact       (correct unambiguous + sum over ambiguous of
+%                               [label among k tied sets] / k) / all cases: a
+%                               hypothetical convention (a uniform pick among
+%                               tied sets), not a probability of correctness
+%    n_<type>                   count of each outcome type
+%  Rates with an empty denominator are na.
+ambiguity_summary(Os, S) :-
+    length(Os, N),
+    findall(T, ( member(O, Os), outcome_type(O, T) ), Ts),
+    findall(Ty-K, ( member(Ty, [normal, single, unambiguous_multi, alt_single, alt_multi,
+                                insufficient_evidence, inconsistent_observations]),
+                    aggregate_all(count, member(Ty, Ts), K) ), Counts),
+    count(Os, [O]>>( outcome_type(O, T1), unambiguous_type(T1) ), NU),
+    count(Os, [O]>>( outcome_type(O, T1), ambiguous_type(T1) ), NA),
+    count(Os, [O]>>( outcome_type(O, T1), abstained_type(T1) ), NAb),
+    count(Os, [O]>>( outcome_type(O, T1), unambiguous_type(T1), O = outcome(_, L, _, _),
+                     concluded_sets(O, [H]), H == L ), CU),
+    count(Os, [O]>>( outcome_type(O, T1), ambiguous_type(T1), O = outcome(_, L, _, _),
+                     concluded_sets(O, Ds), memberchk(L, Ds) ), CA),
+    aggregate_all(sum(K1), ( member(O, Os), outcome_type(O, T2), ambiguous_type(T2),
+                             concluded_sets(O, Ds2), length(Ds2, K1) ), SumK),
+    aggregate_all(sum(F), ( member(O, Os), outcome_type(O, T3), ambiguous_type(T3),
+                            O = outcome(_, L3, _, _), concluded_sets(O, Ds3),
+                            length(Ds3, K3), ( memberchk(L3, Ds3) -> F is 1 / K3 ; F = 0 ) ), SumF),
+    count(Os, [O]>>outcome_type(O, insufficient_evidence), NI),
+    count(Os, [O]>>outcome_type(O, inconsistent_observations), NC),
+    ratio_na(CU, N, Strict),
+    ratio_na(CU, NU, UAcc),
+    ratio_na(CA, NA, AHit),
+    ratio_na(NA, N, ARate),
+    ratio_na(NAb, N, AbRate),
+    ratio_na(NI, N, IRate),
+    ratio_na(NC, N, CRate),
+    ratio_na(SumK, NA, MeanK),
+    ratio_na(CU + SumF, N, Uniform),
+    findall(Key-V, ( member(Ty-V, Counts), atom_concat(n_, Ty, Key) ), CountKeys),
+    append([ [ strict_exact_match-Strict, unambiguous_accuracy-UAcc,
+               ambiguous_hit_rate-AHit, ambiguity_rate-ARate,
+               abstention_rate-AbRate, insufficient_rate-IRate, inconsistent_rate-CRate,
+               mean_tie_size-MeanK, uniform_choice_exact-Uniform ],
+             CountKeys ], S).
