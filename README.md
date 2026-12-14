@@ -26,15 +26,27 @@ swipl src/main.pl                                   # interactive; see USER_GUID
 swipl -g run_tests -t halt tests/run_tests.pl
 ```
 
-The suite has 241 plunit tests plus 548 parameterised sub-tests: indicators and the design-point check, threshold edges, symptoms, defaults and the safety rule, one positive and one negative test per rule, abduction (including the four exclusion-crossing pairs), consistency, evidence, explanations, planner validity and broken plans, end-to-end runs of every handmade case, the generator, and the green-cut checks.
+The suite has 261 plunit tests plus 608 parameterised sub-tests: indicators and the design-point check, threshold edges, symptoms, defaults and the safety rule, one positive and one negative test per rule, abduction (including the four exclusion-crossing pairs), consistency, evidence, explanations, planner validity and broken plans, end-to-end runs of every handmade case, the generator, the green-cut checks, and hand-calculated tests of every evaluation metric (`tests/test_metrics.pl`).
 
 ## Reproduce the results
 
 ```sh
-swipl -g run_all -t halt experiments/run_all.pl      # about 1 minute
+swipl -g run_all -t halt experiments/run_all.pl      # about 1 minute; writes results/v2/
 ```
 
-`run_all` first recomputes the SHA-256 of `data/cases_locked.pl` in Prolog and stops if it does not match `VERSION`. It then writes every file in `results/`:
+Every run first recomputes the SHA-256 of `data/cases_locked.pl` in Prolog and stops if it does not match `VERSION`.
+
+The results are kept in three places:
+
+| Directory | Content | How it is produced |
+|---|---|---|
+| `results/` (files directly in it, `dev/`, `traces/`) | **Historical results of 2026-12-04.** Never rewritten: the runner refuses these directories | The original `run_all` |
+| `results/v2/` | Current results: every historical column unchanged, plus per-class accuracy and the ambiguity-aware metrics (`docs/METRICS_AUDIT.md`); analyses in `analysis/` and `noise_review/` | `run_all` (refuses a non-empty directory; rerun with `swipl -g "run_all('results/v2', [overwrite(true)])" -t halt experiments/run_all.pl`) |
+| `results/repro_20261214/` | The historical output set recomputed on 2026-12-14 (identical in every non-timing field) | `swipl -g "reproduce_historical('results/repro_YYYYMMDD')" -t halt experiments/run_all.pl` (a new directory each time) |
+
+To compare a run with the historical results field by field (CPU-time fields skipped): `swipl -g "compare_results(results, 'results/v2')" -t halt experiments/run_all.pl`. Validation snapshots (checksums of the historical results and of the diagnostic behaviour) are made with `experiments/validation.pl` and stored in `docs/validation/`.
+
+Files in each results directory:
 
 | File | Content |
 |---|---|
@@ -49,8 +61,10 @@ swipl -g run_all -t halt experiments/run_all.pl      # about 1 minute
 | `traces/<case>.pl` | The full result term, trace included, for every locked and handmade case |
 | `traces/explain_hm_*.txt`, `traces/sld_hm_05.txt`, `traces/sld_hm_07.txt` | Worked explanations and SLD resolution traces for the report |
 | `dev/` | The same metrics on the development set (the tuning record) |
+| `outcome_types_c5.csv`, `ambiguity_by_config.csv`, `ambiguity_by_test.csv` (v2 only) | Outcome type of every case under C5, and the ambiguity-aware metrics with their denominators |
+| `comparison_with_historical.csv` (v2 and repro only) | Result of `compare_results/2` |
 
-Expected headline (C5 on the locked set, from `results/ablation.csv`): exact match 0.927, macro-F1 0.959, coverage 0.987, no false alarm on the 30 normal cases, ER = PV = 1. Rerunning gives the same numbers, because the cases are fixed and the system is deterministic. Only CPU times vary.
+Expected headline (C5 on the locked set, from `results/ablation.csv`): exact match 0.927 (union credit; strict ambiguity-aware exact match 0.923, `results/v2/ambiguity_by_config.csv`), macro-F1 0.959, coverage 0.987, no false alarm on the 30 normal cases, ER = PV = 1. Rerunning gives the same numbers, because the cases are fixed and the system is deterministic. Only CPU times vary.
 
 Conventions: an undefined per-class ratio (0/0) is written as 0, and an undefined summary rate as `na`. Macro-F1 averages over the classes that occur in the labels or predictions of the subset. `insufficient_evidence` and `inconsistent_observations` count as unanswered.
 
@@ -68,12 +82,16 @@ The locked set is never regenerated: the generator refuses to overwrite it, and 
 src/          main, ontology, thresholds, steam_props, numeric, case_db, indicators,
               symptoms, defaults, signatures, rules_deductive, abduction, consistency,
               evidence, engine, explain, planner, trace_sld
-data/         generator.pl, cases_handmade.pl, cases_dev.pl, cases_locked.pl, schema.md
-tests/        run_tests.pl and test_*.pl (+ case_builder.pl helper)
-experiments/  run_all.pl, configs.pl, metrics.pl, export_tex.pl
+data/         generator.pl, cases_handmade.pl, cases_dev.pl, cases_locked.pl, schema.md,
+              handmade_builder.pl (demonstration cases hm_11-hm_16)
+tests/        run_tests.pl and 14 test_*.pl files (+ case_builder.pl helper)
+experiments/  run_all.pl, configs.pl, metrics.pl, export_tex.pl, validation.pl,
+              multi_fault_analysis.pl, noise_review.pl, interpolation_check.pl
 results/      generated
 docs/         PREDICATES, RULES, TRACEABILITY, KNOWLEDGE_ACQUISITION, CHANGELOG, TEST_LOG,
-              gen_docs.pl, literature/
+              IMPLEMENTATION_HANDOVER, IMPLEMENTATION_GAP_ANALYSIS, RESEARCH_TRACEABILITY,
+              TECHNICAL_VALIDATION_REPORT, METRICS_AUDIT, NOISE_MODEL_REVIEW, EQUATION_AUDIT,
+              MULTI_FAULT_FAILURE_ANALYSIS, validation/, gen_docs.pl, literature/
 ```
 
 `docs/PREDICATES.md` and `docs/RULES.md` are generated: `swipl -g gen_docs -t halt docs/gen_docs.pl`.

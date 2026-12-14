@@ -320,6 +320,8 @@ timing(Cases, File) :-
             Rows),
     csv_write_file(File, [row(case, config, cpu_ms_median, inferences)|Rows]).
 
+%! time_case(+Case, +Config, -MedianMs, -Inferences) is det.
+%  Median CPU ms of 50 runs, and the inference count of one run.
 time_case(C, Cfg, Med, Inf) :-
     statistics(inferences, I0),
     diagnose(C, Cfg, _),

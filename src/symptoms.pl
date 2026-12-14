@@ -188,7 +188,8 @@ symptom_detail_(C, S, Opts, St, detail(V, T, Notes)) :-
 trust(S, raw)     :- sensor_symptom(S).
 trust(S, trusted) :- \+ sensor_symptom(S).
 
-%  raw_status(+C, +S, +R, +Opts, -Status, -Detail): status before d2 and d3.
+%! raw_status(+C, +S, +R, +Opts, -Status, -Detail) is semidet.
+%  Status before d2 and d3.
 raw_status(C, S, R, Opts, St, D) :-
     banded(S, Key, Dirs),
     trust(S, Trust),
@@ -215,7 +216,7 @@ raw_status(C, trip_not_effective, _, Opts, St, D) :-
 raw_status(C, impossible_value, _, Opts, St, D) :-
     impossible_status(C, Opts, St, D).
 
-%  key_status(+C, +Key, +Dirs, +R, +Opts, +Trust, -Status, -Detail)
+%! key_status(+C, +Key, +Dirs, +R, +Opts, +Trust, -Status, -Detail) is det.
 %  Band status of one variable or indicator, with the missing-input and d5 rules.
 key_status(C, Key, Dirs, R, Opts, Trust, St, D) :-
     key_inputs(Key, Vars),
@@ -250,7 +251,8 @@ missing(C, Vars, Missing) :-
 observed(C, V) :-
     obs(C, V, _).
 
-%  discount(+C, +Trust, +Vars, +Opts, +St0, -St, -Notes): default d5.
+%! discount(+C, +Trust, +Vars, +Opts, +St0, -St, -Notes) is det.
+%  Default d5.
 discount(_, raw, _, _, St, St, []).
 discount(C, trusted, Vars, Opts, St0, St, Notes) :-
     suspects(C, Vars, Opts, Sus),
@@ -266,7 +268,8 @@ discounted([S|Ss], St0, unknown, [discounted(d5, [S|Ss])]) :-
     ;   memberchk(_-impossible(_, _), [S|Ss])
     ).
 
-%  trusted_value(+C, +Var, +Opts, -V): value(X), or none if missing or suspect.
+%! trusted_value(+C, +Var, +Opts, -V) is det.
+%  Value(X), or none if missing or suspect.
 trusted_value(C, Var, Opts, V) :-
     (   obs(C, Var, X),
         suspects(C, [Var], Opts, [])
@@ -274,7 +277,8 @@ trusted_value(C, Var, Opts, V) :-
     ;   V = none
     ).
 
-%  combine_or(+Subs, -Status, -Detail): dictionary 4.9, composite symptoms.
+%! combine_or(+Subs, -Status, -Detail) is det.
+%  Dictionary 4.9, composite symptoms.
 combine_or(Subs, St, D) :-
     (   member(present(_)-_, Subs)
     ->  worst_sub(Subs, St, D)
@@ -290,7 +294,8 @@ worst_sub(Subs, St, D) :-
     findall(Rk-(S-Dt), ( member(S-Dt, Subs), status_rank(S, Rk) ), Ranked),
     max_member(_-(St-D), Ranked).
 
-%  order_status(+Windows, +Vst, +Vd, +Fv, -Status, -Detail): dictionary 4.9.
+%! order_status(+Windows, +Vst, +Vd, +Fv, -Status, -Detail) is semidet.
+%  Dictionary 4.9.
 order_status(Windows, Vst, detail(X, T, N), value(F), Vst, detail(X, T, [order(F)|N])) :-
     in_window(Windows, F).
 order_status(Windows, absent, D, Fv, absent, D) :-

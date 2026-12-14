@@ -387,6 +387,9 @@ core_or_extra(V) :-
 
 %  State: st(Obs, Flags, Params) with Params = p(LambdaAct, Rp1, DTl, Xv)
 %  Xv = ref | resid(R) | value(X)
+%! operating_point(+Regime, +Kind, -State) is det.
+%  Step 1 of dictionary 7: lambda, N_r and the independent inputs at their
+%  references for the regime.
 operating_point(R, Kind, st(Obs, Flags, p(L, 0.0, 15.0, Xv))) :-
     regime_lambda(R, Lo, Hi, _),
     uniform(Lo, Hi, L),
@@ -438,7 +441,8 @@ normal_band_variant(R, St0, St) :-
     ;   St = St1
     ).
 
-%  primary(+Mech, +St0, -St): the mechanism's effects (dictionary 8.12).
+%! primary(+Mech, +St0, -St) is det.
+%  The mechanism's effects (dictionary 8.12).
 primary(m_fv_response, St0, St) :-
     uniform(0.12, 0.35, A), random_member(Sg, [1, -1]), Rr is Sg * A,
     set_param(xv, resid(Rr), St0, St).
@@ -495,7 +499,8 @@ fe(Sign, St0, St) :-
     set_obs(eta_t, E, St0, St1),
     set_param(rp1, R, St1, St).
 
-%  supporting(+Fault, +St0, -St): each effect with probability 0.6, in the
+%! supporting(+Fault, +St0, -St) is det.
+%  Each effect with probability 0.6, in the
 %  borderline band, never over a variable a primary effect changed.
 supporting(F, St0, St) :-
     findall(E, supp(F, E), Es),
@@ -508,6 +513,10 @@ maybe_supp(E, St0, St) :-
     ;   St = St0
     ).
 
+%! supp(?Fault, ?Effect) is nondet.
+%  Supporting effects of each fault (dictionary 8.12). Note: the t_in effect of
+%  fd_water_induction (452-462 degC) lies in the warn band of
+%  inlet_out_of_range, not the borderline band (docs/MULTI_FAULT_FAILURE_ANALYSIS.md 5).
 supp(fv_valve, obs(sigma_n, 3.5, 4.9)).
 supp(fv_valve, eta(0.012, 0.019)).
 supp(fb_bearing, dtl(21, 24.5)).
@@ -529,7 +538,8 @@ supp(fd_water_induction, obs(v_rms, 2.5, 4.4)).
 supp(fd_water_induction, obs(z_ax, 0.27, 0.35)).
 supp(fd_water_induction, obs(t_in, 452, 462)).
 
-%  touched(+Effect, +St): the variable differs from its operating-point value.
+%! touched(+Effect, +St) is semidet.
+%  The variable differs from its operating-point value.
 touched(obs(V, _, _), st(Obs, _, _)) :- base_value(V, B), memberchk(V=X, Obs), X =\= B.
 touched(eta(_, _), st(Obs, _, _))    :- memberchk(eta_t=X, Obs), X =\= 0.84.
 touched(dtl(_, _), st(_, _, p(_, _, D, _))) :- D =\= 15.0.
@@ -557,7 +567,8 @@ supp_apply(valve_border, St0, St) :-
 couple(R, st(Obs0, Flags, p(L, Rp1, DTl, Xv)), st(Obs, Flags, p(L, Rp1, DTl, Xv))) :-
     couple_values(Obs0, L, Rp1, DTl, Xv, R, Obs).
 
-%  couple_values(+Obs0, +Lambda, +Rp1, +DTl, +Xv, +Regime, -Obs): dictionary 7 step 3.
+%! couple_values(+Obs0, +Lambda, +Rp1, +DTl, +Xv, +Regime, -Obs) is det.
+%  Dictionary 7 step 3.
 couple_values(Obs0, L, Rp1, DTl, Xv, R, Obs) :-
     M is 24 * L,
     P1 is 1.75 * M * (1 + Rp1),
@@ -601,7 +612,8 @@ shaft_power(R, Obs, M, L, P) :-
 
 %  ------------------------------------------------------------ noise, breaks, missingness
 
-%  noise(+Model, +SigmaPct, +Nominal, +St0, -St): Box-Muller Gaussian noise on
+%! noise(+Model, +SigmaPct, +Nominal, +St0, -St) is det.
+%  Box-Muller Gaussian noise on
 %  every observed variable. Model tolerance (dictionary 8.17, the data files):
 %  standard deviation (SigmaPct / 100) x 10 x H_V, H_V the half-width of the
 %  variable's normal band. Model spec_reference (SPEC 5.2, review only):
@@ -624,6 +636,8 @@ add_noise(Model, Sigma, Nominal, V=X0, V=X) :-
     ),
     (   memberchk(V, [v_rms, v_rms_2, a_rms, w_oil, sigma_n, m_s, p_sh, f_v]) -> X is max(0.0, X1) ; X = X1 ).
 
+%! gauss(-Z) is det.
+%  Standard normal deviate by the Box-Muller method.
 gauss(Z) :-
     random(U1), random(U2),
     Z is sqrt(-2 * log(U1)) * cos(2 * pi * U2).
@@ -632,6 +646,8 @@ apply_break(_, none, St, St).
 apply_break(R, break(M), St0, St) :- sensor_break(M, R, St0, St).
 apply_break(R, conflict(B), St0, St) :- conflict_break(B, R, St0, St).
 
+%! sensor_break(+Mechanism, +Regime, +St0, -St) is det.
+%  The deliberate sensor fault of an instrument mechanism (dictionary 8.14).
 sensor_break(m_fi_disagree, _, St0, St) :- break_v2(St0, St).
 sensor_break(m_fi_power, _, St0, St) :- break_psh(St0, St).
 sensor_break(m_fi_range, _, St0, St) :-
@@ -644,6 +660,8 @@ sensor_break(m_fi_frozen, _, St0, St) :-
     findall(V, core_variable(V), Vs), random_member(V, Vs),
     set_flag(frozen_vars, [V], St0, St).
 
+%! conflict_break(+Break, +Regime, +St0, -St) is det.
+%  The deliberate break of a coupled relation in a conflicting case (8.14).
 conflict_break(v_rms_2, _, St0, St) :- break_v2(St0, St).
 conflict_break(oil_drain, _, St0, St) :-
     St0 = st(Obs, _, _), memberchk(t_l_in=Ti, Obs),
@@ -690,7 +708,8 @@ set_param(xv, X, st(O, F, p(L, R, D, _)), st(O, F, p(L, R, D, X))).
 set_param(rp1, X, st(O, F, p(L, _, D, Xv)), st(O, F, p(L, X, D, Xv))).
 set_param(dtl, X, st(O, F, p(L, R, _, Xv)), st(O, F, p(L, R, X, Xv))).
 
-%  half_band(+Var, +Ref, -H): H_V of dictionary 8.17.
+%! half_band(+Var, +Ref, -H) is det.
+%  H_V of dictionary 8.17.
 half_band(V, Ref, H) :-
     (   half_abs(V, H0) -> H = H0 ; half_rel(V, F), H is F * abs(Ref) ).
 

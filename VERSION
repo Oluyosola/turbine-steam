@@ -1,7 +1,8 @@
 project:      turbine_es (Prolog expert system for steam-turbine fault diagnosis)
-dictionary:   ENGINEERING_DICTIONARY.md v0.4
+dictionary:   ENGINEERING_DICTIONARY.md v0.4.1
 prolog:       SWI-Prolog version 10.1.5 for arm64-darwin
 os:           macOS 15.1 (Darwin 24.1.0), Apple silicon
 dataset:      dev 108 cases (seed 20261204), locked 300 cases (seed 91517), generator gen-1.0
 locked_sha256: fb352ef7639dd5b18fa539e9a88329c08a0ada13a9e340a86eda1c9eb7ae9082
 git commit:   36ef594 (initial commit; contains the locked set and every result)
+editor:       Visual Studio Code with the Claude Code extension (development and documentation)

@@ -77,7 +77,7 @@ Classes (primary use; a secondary use is noted): **1** directly used in diagnosi
 
 Class totals (each equation once, by primary class): 1 = 11 (15, 18, 22, 34, 35, 46, 47, 48, 49, 50, 55); 2 = 8 (2, 3, 7, 13, 14, 27, 44, 45); 3 = 3 (30, 31, 51); 4 = 11 (36–43, 52–54); 5 = 0 numbered (see below); 6 = 8 (1, 5, 6, 19, 20, 21, 26, 29); 7 = 1 (28); 8 = 12 (8–12, 16, 17, 23–25, 32, 33); 9 = 1 (4). Total 55. Meaningful applications = class 1 (11) + class 2 without the general form eq. 27 (7) + class 3 (3) + class 4 (11) = 32.
 
-**Generation-only relations** (class 5) are not numbered: ṁ_s = 24λ, P_1 = 1.75 ṁ_s(1 + r_P1), ΔP_v,ref = max(1.5, 2.5 + 55(1 − λ)), x_v,ref by inverse interpolation, T_ex = T_sat(P_ex) + U(0, 2), T_l,out = T_l,in + ΔT_l, e_g = 100(N_r − 3000)/3000, Box–Muller noise, and the noise scale of dictionary 8.17. They are in `data/generator.pl` (`couple_values/7`, `noise/4`, `gauss/1`) and dictionary §4.5, §7. They should be presented as the synthetic-data model, not as diagnostic equations.
+**Generation-only relations** (class 5) are not numbered: ṁ_s = 24λ, P_1 = 1.75 ṁ_s(1 + r_P1), ΔP_v,ref = max(1.5, 2.5 + 55(1 − λ)), x_v,ref by inverse interpolation, T_ex = T_sat(P_ex) + U(0, 2), T_l,out = T_l,in + ΔT_l, e_g = 100(N_r − 3000)/3000, Box–Muller noise, and the noise scale of dictionary 8.17. They are in `data/generator.pl` (`couple_values/7`, `noise/5`, `gauss/1`) and dictionary §4.5, §7. They should be presented as the synthetic-data model, not as diagnostic equations.
 
 ## 3. Specific checks
 

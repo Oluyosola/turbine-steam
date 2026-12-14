@@ -2,6 +2,14 @@
 
 Audit date 2026-12-14, commit `8cce2d3`. Maps the research questions (framework §1.7) and specific objectives (§1.8) of the *MSc KRR Mini-Project 15 Framework* to theory, implementation, experiment, metric, available result and outstanding work. Results are from `results/` on the locked 300-case **synthetic** set (C5 = full system) unless stated. Details and file evidence: `docs/IMPLEMENTATION_HANDOVER.md`; outstanding items: `docs/IMPLEMENTATION_GAP_ANALYSIS.md` (G-numbers).
 
+**Update at the end of the technical-validation phase (2026-12-14).** New evidence relevant to the RQs, without changing any result below:
+- RQ1, RQ3, RQ5: strict ambiguity-aware exact match (C5 0.923; C1 0.793 instead of the union-credit 0.863) and the other ambiguity metrics (`docs/METRICS_AUDIT.md`, `results/v2/ambiguity_by_config.csv`). Use strict exact match when comparing configurations.
+- RQ3, RQ5, RQ6: root causes of all multiple-fault failures (`docs/MULTI_FAULT_FAILURE_ANALYSIS.md`).
+- RQ2: equation classification and unit checks (`docs/EQUATION_AUDIT.md`).
+- RQ4: effect of the noise model on development-set plants (`docs/NOISE_MODEL_REVIEW.md`; decision pending).
+- RQ12: historical results reproduced field by field by the restructured runner (`results/repro_20261214/`); behaviour fingerprints before and after (`docs/validation/`).
+- Objective 19: per-class accuracy now reported. Objective 20 is still partial (structural ER and PV only).
+
 Answer status: **Answerable** = implementation and measured evidence exist; **Partly answerable** = evidence exists for part of the question; **Not yet answerable** = evidence missing. No RQ is marked answered on the strength of documentation alone. In every case the written answer still has to be produced in the report.
 
 ## 1. Research questions

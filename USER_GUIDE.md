@@ -103,6 +103,28 @@ Rules for entering data:
 
 10. Options: `diagnose(C, config(Modes, Options), R)` with Modes ⊆ [`deductive`, `abductive`, `consistency`] and Options among `evidence(on|off)`, `defaults(on|off)`, `explain(on|off)`, `multi_fault(on|off)`, `threshold_scale(K)`, `coverage_min(Kappa)`, `max_faults(N)`, `weights(Primary, Supporting)`.
 
+## One worked example per fault class
+
+Every class has a handmade case (`data/cases_handmade.pl`). These are demonstration and verification cases with synthetic values; they are not part of the evaluation datasets. For each, `?- run_case(Case).` prints the full explanation and `?- plan(Case).` the plan. The behaviour below is what the full system produces (checked by `tests/test_end_to_end.pl`).
+
+| Class | Case | What the case contains | Expected behaviour |
+|---|---|---|---|
+| F_V valve | `hm_11` | Valve opening 90 % where 80 % gives the measured flow | Rule `m_fv_response` (valve-flow residual, eq. 15) fires; conclusion `[fv_valve]`; plan priority `p2_urgent_24h` (severe residual) |
+| F_B bearing | `hm_10` | Hot bearing (110 °C) with the lube-oil readings missing | Rule `m_fb_thermal` fires with unverified exclusions; conclusion `[fb_bearing]`; `[fl_lubrication]` stays as the second-ranked alternative because missing data cannot rule it out |
+| F_L lubrication | `hm_05` | Hot bearing and low oil pressure | `m_fb_thermal` is blocked by the low oil pressure; `m_fl_pressure` fires; conclusion `[fl_lubrication]` |
+| F_S seal | `hm_12` | Water in oil 150 ppm (part load) | Rule `m_fs_water`; conclusion `[fs_seal]` |
+| F_G governor | `hm_13` | Speed standard deviation 9 rpm (hunting) | Rule `m_fg_hunting`; conclusion `[fg_governor]` |
+| F_R rotor | `hm_14` | 1X vibration 6.2 mm/s on both probes | Rule `m_fr_sync`; conclusion `[fr_rotor]` |
+| F_C condenser | `hm_03` | Exhaust pressure 20 kPa(a) at part load | Rule `m_fc_vacuum`; conclusion `[fc_condenser]` |
+| F_E fouling | `hm_15` | Efficiency 0.81 and first-stage pressure 7 % high | Two-symptom rule `m_fe_deposit`; conclusion `[fe_fouling]` |
+| F_T steam condition | `hm_16` | Inlet pressure 53 bar(a) (part load) | Rule `m_ft_inlet`; conclusion `[ft_steam_condition]` |
+| F_D water induction | `hm_06` | Casing ΔT 38 K, drain alarm, low inlet temperature | Rules `m_fd_casing` and `m_fd_drain` fire; F_T is blocked by the exclusions; conclusion `[fd_water_induction]` |
+| F_I instrument | `hm_09` | Redundant vibration probes disagree | Rule `m_fi_disagree`; both probes discounted; conclusion `[fi_instrument]`; priority `p2_urgent_24h` |
+| F_O overspeed | `hm_04` | Trip test: trip commanded, valve still 25 % open | Rule `m_fo_trip`; conclusion `[fo_overspeed]`; priority `p1_immediate`; trace records `trip_test(fail)` |
+| F_N normal | `hm_01` | Part load, bearing 98 °C | Conclusion normal operation; the bearing temperature is listed as a watch item; no plan |
+
+Two simultaneous faults: `hm_07`. Missing data: `hm_08`. Start-up defaults: `hm_02`.
+
 ## Reading the result
 
 `result(Case, Status, Diagnoses, Ranked, Trace, Plan)`:

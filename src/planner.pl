@@ -264,6 +264,8 @@ plan_check(Table, Faults, Plan, Violations) :-
     findall(V, plan_violation(Table, Faults, Keys, Plan, V), V0),
     sort(V0, Violations).
 
+%! plan_violation(+Table, +Faults, +AbnormalKeys, +Plan, -Violation) is nondet.
+%  One violation of the SPEC 7 validity conditions; see plan_check/4.
 plan_violation(_, Faults, _, [], empty_plan) :-
     Faults \== [].
 plan_violation(_, Faults, _, Plan, not_diagnosed(Id, F)) :-

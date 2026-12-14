@@ -40,6 +40,9 @@ symptom_evidence(C, Table, Opts, Evidence) :-
             ),
             Evidence).
 
+%! e_i(+Status, +Symptom, +Detail, +Regime, +K, -E) is semidet.
+%  Eq. 51 as defined in dictionary 8.7: 1 for a present symptom, the
+%  borderline fraction for a borderline one, 0 otherwise.
 e_i(present(_), _, _, _, _, 1.0).
 e_i(borderline, S, detail(X, threshold(Key, normal_edge, N, _), _), R, K, E) :-
     symptom_keys(S, Parts),
@@ -49,7 +52,9 @@ e_i(St, _, _, _, _, 0.0) :-
     St \= present(_),
     St \== borderline.
 
-%  e = distance beyond the normal edge / distance from the edge to warn.
+%! borderline_fraction(+Key, +Dirs, +Regime, +K, +N, +X, -E) is semidet.
+%  E = distance of X beyond the normal edge N / distance from N to the
+%  (scaled) warn limit, capped at 1.
 borderline_fraction(Key, Dirs, R, K, N, X, E) :-
     limit(Key, Sel, Dir, N, W, _, _, _),
     memberchk(Dir, Dirs),

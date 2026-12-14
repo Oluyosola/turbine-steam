@@ -22,7 +22,10 @@ source_file_doc(F) :-
                'src/signatures.pl', 'src/rules_deductive.pl', 'src/abduction.pl',
                'src/consistency.pl', 'src/evidence.pl', 'src/engine.pl', 'src/explain.pl',
                'src/planner.pl', 'src/trace_sld.pl', 'data/generator.pl',
-               'experiments/configs.pl', 'experiments/metrics.pl', 'experiments/export_tex.pl']).
+               'data/handmade_builder.pl', 'experiments/configs.pl', 'experiments/metrics.pl',
+               'experiments/export_tex.pl', 'experiments/run_all.pl', 'experiments/validation.pl',
+               'experiments/multi_fault_analysis.pl', 'experiments/noise_review.pl',
+               'experiments/interpolation_check.pl']).
 
 gen_docs :-
     setup_call_cleanup(open('docs/PREDICATES.md', write, S),

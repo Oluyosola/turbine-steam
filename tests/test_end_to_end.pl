@@ -22,6 +22,13 @@ expect(hm_07,    diagnosed,             [[fc_condenser, fl_lubrication]]).
 expect(hm_08,    insufficient_evidence, []).
 expect(hm_09,    diagnosed,             [[fi_instrument]]).
 expect(hm_10,    diagnosed,             [[fb_bearing]]).
+% Demonstration cases added 2026-12-14, one per class without a worked example.
+expect(hm_11,    diagnosed,             [[fv_valve]]).
+expect(hm_12,    diagnosed,             [[fs_seal]]).
+expect(hm_13,    diagnosed,             [[fg_governor]]).
+expect(hm_14,    diagnosed,             [[fr_rotor]]).
+expect(hm_15,    diagnosed,             [[fe_fouling]]).
+expect(hm_16,    diagnosed,             [[ft_steam_condition]]).
 
 :- begin_tests(end_to_end, [setup(load_handmade_z)]).
 
@@ -126,3 +133,17 @@ test(dev_file_well_formed, [condition(exists_file('data/cases_dev.pl'))]) :-
     load_handmade_z.
 
 :- end_tests(generator).
+
+:- begin_tests(demonstration_cases, [setup(load_handmade_z)]).
+
+% Every fault class and normal operation has at least one handmade case whose
+% full-system conclusion is that class alone.
+test(every_class_has_a_worked_example, [forall(fault_class(F, _, _))]) :-
+    once(( expect(C, St, [[F]]), memberchk(St, [diagnosed, normal]), label(C, [F]) )).
+
+% The demonstration cases are not in the evaluation sets.
+test(demonstration_cases_separate) :-
+    forall(member(C, [hm_11, hm_12, hm_13, hm_14, hm_15, hm_16]),
+           ( provenance(C, handmade(_)), \+ meta(C, _, _) )).
+
+:- end_tests(demonstration_cases).

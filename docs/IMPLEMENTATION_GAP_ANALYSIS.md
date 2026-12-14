@@ -1,10 +1,49 @@
 # Implementation gap analysis
 
-Audit date 2026-12-14, commit `8cce2d3`. Compares the repository with the *MSc KRR Mini-Project 15 Framework* ("the framework"). Evidence and status definitions are in `docs/IMPLEMENTATION_HANDOVER.md` §2. This file lists only what is missing or weak, and what to do about it.
+Audit date 2026-12-14, commit `8cce2d3`; status updated at the end of the technical-validation phase (§0). Compares the repository with the *MSc KRR Mini-Project 15 Framework* ("the framework"). Evidence and status definitions are in `docs/IMPLEMENTATION_HANDOVER.md` §2. This file lists only what is missing or weak, and what to do about it.
 
 Priority: **Critical** = the submission cannot pass without it · **High** = an assessed requirement is visibly weak · **Medium** = should be done for a strong submission · **Low** = polish.
 
-No application code was changed during this audit.
+No application code was changed during the original audit.
+
+## 0. Status update at the end of the technical-validation phase (2026-12-14)
+
+The tables in §1–§5 are the baseline audit at commit `8cce2d3` and are kept as the record. This section shows what the validation phase resolved and what it found. Details: `docs/TECHNICAL_VALIDATION_REPORT.md`.
+
+| ID | Gap | New status | Evidence |
+|---|---|---|---|
+| G1 | Research report | Open (outside this phase) | — |
+| G2, G3 | Literature (70–90 sources), research-gap table | Open | — |
+| G4 | Figures | Open | — |
+| G5 | Noise model | **Reviewed; your decision pending** | `docs/NOISE_MODEL_REVIEW.md` recommends keeping the tolerance model and declaring the deviation |
+| G6, G7 | Threshold sources; per-proposition knowledge-acquisition table | Open (depend on G2) | — |
+| G8 | Explanation-quality assessment | Open | ER remains a structural measure |
+| G9 | Independent plan validation | Open | The circularity of action match is documented (`docs/METRICS_AUDIT.md` §2) |
+| G10 | Engineering validation of the fault-effect model | Open | — |
+| G11 | Eqs. 16–17 documentation | **Resolved** | Dictionary v0.4.1 |
+| G12 | Tests for the evaluation predicates | **Resolved** | `tests/test_metrics.pl` (18 tests); no metric defect found |
+| G13 | Per-class accuracy | **Resolved** | `metrics:per_class_ext/2`; `results/v2/metrics_c5.csv` |
+| G14 | Worked example for every class | **Resolved** | `hm_11`–`hm_16`; `USER_GUIDE.md` |
+| G15 | Development narrative and traceability | Partly resolved | `docs/RESEARCH_TRACEABILITY.md`, `docs/CHANGELOG.md`; the narrative is still to be written for the report |
+| G16, G17, G18 | Requirements specification, FOL formulas, write-up of the Prolog features | Open (report tasks) | — |
+| G19 | Evidence calibration | Open; limitation documented | — |
+| G20 | Multiple-fault failure analysis | **Analysis done**; the limitation remains | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md`: all 13 failures come from subset-minimality with overlapping supporting causes |
+| G21 | Predicate reference | Improved | `docs/PREDICATES.md`: 188 predicates |
+| G22 | Expected status per test case | Open | — |
+| G23 | Editor/IDE | **Resolved** | `VERSION` |
+| G24 | Required tables | Partly resolved | Equation classification, metric definitions and ambiguity tables added |
+| G25 | Empty `docs/archive/` folder | Left in place | Untracked and not created by the project tooling; not deleted without your instruction |
+
+New gaps found in the validation phase:
+
+| ID | Gap | Evidence | Recommended action | Priority |
+|---|---|---|---|---|
+| G26 | Dictionary 8.12 vs generator: the F_D supporting T_in effect lies in the warn band | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §5; 11 locked cases | Decide: correct the documentation (recommended) or regenerate both data sets | High |
+| G27 | Union-credit exact match overstated the deductive baseline (C1: 0.863 union credit vs 0.793 strict) | `docs/METRICS_AUDIT.md` §4 | Report both metrics; compare C1–C4 with strict exact match | High |
+| G28 | Steam tables not validated against IAPWS-IF97 reference values | `docs/EQUATION_AUDIT.md` §3.2 (internal hold-out only) | Compare the typed table values with the IAPWS-IF97 verification values or an independent implementation | Medium |
+| G29 | Eqs. 19, 20, 26 are ratios on interval scales (Celsius, gauge pressure) | `docs/EQUATION_AUDIT.md` §3.1 | Present them as display indices or as differences in the report | Medium |
+| G30 | Parsimony bias in multiple-fault diagnosis (design limitation) | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §4 | Discuss in the report; the options in §6 of that document are future work and would need a new locked set | Medium |
+| G31 | SLD trace files are not byte-reproducible (internal variable names) | `docs/METRICS_AUDIT.md` §5 | Print traces with numbered variables (`numbervars/3`) | Low |
 
 ## 1. Gaps against framework requirements
 
@@ -14,7 +53,7 @@ No application code was changed during this audit.
 | G2 | 70–90 scholarly sources, ≥60 % recent peer-reviewed, EndNote, APA 7 (§1.9, §6.1 item 10) | Partial | `docs/literature/shortlist.ris`: 23 records, mostly standards and pre-2010 classics | ~50–65 more sources, most from recent years; APA-formatted reference list | Literature search per the framework's distribution (introduction 8–12, turbine engineering 10–15, KRR 10–15, fault diagnosis 15–20, Prolog/expert systems 8–12, maintenance 8–12, evaluation/XAI 8–12); manage in EndNote | Critical |
 | G3 | Literature-derived research-gap table (§1.5) | Not implemented | — | Table with prior approach, system, method, representation, uncertainty, explanation, maintenance, limitation, gap | Build after G2; do not invent gaps | Critical |
 | G4 | Ten required figures (§6.3) | Not implemented | No figure files | Functional architecture, fault taxonomy, observation-to-diagnosis workflow, KR model, Prolog architecture, inference trace, explanation workflow, protocol, confusion/performance plot, decision chain | TikZ for diagrams; confusion plot from `results/confusion_c5.csv` | High |
-| G5 | Noise model (SPEC 5.2 vs dictionary 8.17) | Implemented, deviation unconfirmed | Dictionary 8.17; `data/generator.pl` `add_noise/4`, `half_band/3` | Student's decision to keep tolerance-scaled noise or revert | Decide. If kept: justify in §4 of the report with the dev evidence. If reverted: a new locked set and full rerun are needed **before** reporting results | High |
+| G5 | Noise model (SPEC 5.2 vs dictionary 8.17) | Implemented, deviation unconfirmed | Dictionary 8.17; `data/generator.pl` `add_noise/5`, `half_band/3` | Student's decision to keep tolerance-scaled noise or revert | Decide. If kept: justify in §4 of the report with the dev evidence. If reverted: a new locked set and full rerun are needed **before** reporting results | High |
 | G6 | Threshold sources; "no A value presented as a plant measurement" (dictionary; §3.3) | Partial | `thresholds.pl`: 2 rows `s`, 26 `a`, 0 `l` | Literature support for the rows marked "A, L"; T_b 105/115 °C has no source | Read the shortlist; update the dictionary status, then `thresholds.pl` status codes, and log in `CHANGELOG.md` (status codes do not change scores) | High |
 | G7 | Knowledge-acquisition table: source → proposition → predicate → rule → validation status → location (§3.3, §6.2) | Partial | `docs/KNOWLEDGE_ACQUISITION.md` is organised by source type | One row per proposition (≈ 28 thresholds + 24 mechanisms + 6 exclusions + 4 defaults + 24 actions) | Generate the skeleton from `limit/8`, `mechanism/3`, `excludes/2`, `default_rule/2`, `action/4`, then fill sources after G2/G6 | High |
 | G8 | Explanation-quality assessment (§4.4, §6.2 "explanation-quality assessment", objective 20) | Partial | ER = 1.000 is structural (`explain:explanation_complete/1`) | A quality judgement (correctness, completeness, readability, traceability) | Rubric-based assessment of a stratified sample of `results/traces/explain_*` and locked-case explanations; report inter-item results honestly | High |

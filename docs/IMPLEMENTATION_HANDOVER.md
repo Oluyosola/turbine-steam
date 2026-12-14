@@ -6,6 +6,8 @@ Audit date 2026-12-14. Repository `turbine_es`, commit `8cce2d3` (working tree c
 
 **All data are synthetic.** No case, threshold or result in this repository comes from a real plant.
 
+> **Update after the technical-validation phase (2026-12-14, commits `d86cb48`..see `docs/TECHNICAL_VALIDATION_REPORT.md`).** This handover records the state at commit `8cce2d3`. Rows that the validation phase changed are corrected below and marked *(updated)*. The phase added: hand-calculated tests of the evaluation metrics, per-class accuracy and ambiguity-aware metrics (`docs/METRICS_AUDIT.md`); a protected experiment runner and the current results in `results/v2/` (historical results unchanged); the multiple-fault failure analysis, equation audit and noise-model review; six demonstration cases `hm_11`–`hm_16`; and a documentation-claims check (`experiments/check_doc_claims.pl`). No diagnostic rule, threshold, weight, inference behaviour or locked-set fact changed.
+
 Companion documents: `docs/IMPLEMENTATION_GAP_ANALYSIS.md` (outstanding work) and `docs/RESEARCH_TRACEABILITY.md` (RQ1–RQ12 and objectives 1–22).
 
 ---
@@ -36,11 +38,11 @@ Status key: **IT** implemented and tested · **IU** implemented but inadequately
 | 1.9 | 70–90 sources, EndNote, APA 7 | P | `docs/literature/shortlist.ris` (23 records, DOIs checked 2026-12-04), `shortlist.md`. Not APA-formatted; mostly classic (pre-2010) sources |
 | 2.2 | Fault universe F_V…F_N (13 classes) | IT | `src/ontology.pl` `fault_class/3`; `tests/test_thresholds.pl:thirteen_classes`; every abnormal class has ≥1 rule with positive and negative tests (`tests/test_rules.pl`) |
 | 2.3 | Observation vector; measured vs calculated vs reference vs inferred | IT | `ontology.pl` `variable/5` (25 variables, kind `m` or `c`); references `thresholds.pl` `ref/2`, `indicators.pl` `reference_at/3`; inferred states = symptom statuses (`symptoms.pl`). See §4 for differences from the framework's example vector |
-| 2.4 | ≥25 meaningful equations | IT for the computed ones | 42 framework/project equation numbers are implemented; 33 take part in diagnosis, ranking or evaluation (§4); indicator tests to 1e-6 and the design-point check (`tests/test_indicators.pl`) |
+| 2.4 | ≥25 meaningful equations | IT for the computed ones | *(updated)* 55 numbered, 43 implemented, 46 mathematically distinct, 32 meaningful applications (`docs/EQUATION_AUDIT.md`); indicator tests to 1e-6 and the design-point check (`tests/test_indicators.pl`) |
 | 2.4.5 | Evidence quantities declared heuristic, not probability | IT | `src/evidence.pl` module comment; `tests/test_evidence.pl:evidence_never_creates`; explanation text says "not a probability" |
 | 2.4.6 | Bayesian expressions only if probabilities are estimated | N (deliberate) | Eqs. 32–33 not implemented; dictionary §5.6 marks them report-only. This satisfies the framework's condition |
 | 2.4.7 | Formal abductive / consistency definitions, minimality | IT | Dictionary §5.7, §6.3; `src/abduction.pl`, `src/consistency.pl`; `tests/test_abduction.pl`, `tests/test_consistency.pl` |
-| 2.4.8 | Accuracy, precision, recall, F1, coverage, T_mean, ER, PV; macro/micro | IU | `experiments/metrics.pl`. Per-class accuracy (eq. 36) is not output (TN is); "accuracy" is reported as exact match (eq. 54). **No unit tests for `metrics.pl`** |
+| 2.4.8 | Accuracy, precision, recall, F1, coverage, T_mean, ER, PV; macro/micro | IT *(updated)* | `experiments/metrics.pl`; 18 hand-calculated tests (`tests/test_metrics.pl`); per-class accuracy (eq. 36) and ambiguity-aware metrics added (`docs/METRICS_AUDIT.md`). "Accuracy" in the historical tables is union-credit exact match (eq. 54) |
 | 2.5 | Concept→predicate mapping; universal rules vs case facts; negated/exceptional conditions | IT | `ontology.pl`, `signatures.pl` (universal); `case_db.pl`, `data/schema.md` (case facts); `excludes/2`, `default_exception/3` (negated/exceptional) |
 | 2.6 | Unification, SLD, deduction, abduction, consistency, defaults, conflict handling; ≥2 worked traces | IT | `src/trace_sld.pl`; `results/traces/sld_hm_05.txt`, `sld_hm_07.txt`; `tests/test_cuts.pl:solve_traced` (traced = direct solutions) |
 | 3.1 | Functional/non-functional requirements, user roles, constraints | P (report task) | `SPEC.md` is a build contract; there is no FR/NFR list or user-role definition |
@@ -57,16 +59,16 @@ Status key: **IT** implemented and tested · **IU** implemented but inadequately
 | 4.4 | Confusion matrices; per-fault and macro metrics; false alarms; time; ER; PV | IT | `results/confusion_c*.csv`, `metrics_c*.csv`, `false_alarms.csv`, `timing.csv` |
 | 4.5 | ≥2 configurations; vary thresholds/weights; coverage, FP, FN, time | IT | `results/ablation.csv` (C1–C7), `results/sensitivity.csv` (60 settings) |
 | 4.6 | RQ traceability | P | Produced in this audit: `docs/RESEARCH_TRACEABILITY.md`. Conclusions per RQ still to be written in the report |
-| 5.1 | OS, Prolog version, editor/IDE, dependencies, directory structure, execution | P | `VERSION`, `README.md`. **Editor/IDE not recorded** (development used VS Code with Claude Code) |
+| 5.1 | OS, Prolog version, editor/IDE, dependencies, directory structure, execution | IT *(updated)* | `VERSION` (editor recorded), `README.md` |
 | 5.2 | Development sequence; requirements→predicates→tests matrix | P | `docs/TRACEABILITY.md` maps SPEC (not framework) requirements; `TEST_LOG.md`, `CHANGELOG.md`, dictionary §8 record changes; no written narrative of the sequence |
-| 5.3 | Unit, rule, inference, explanation, end-to-end tests; failed tests reported | IT | 13 test files, 241 tests; `docs/TEST_LOG.md` (13 recorded failures and fixes) |
+| 5.3 | Unit, rule, inference, explanation, end-to-end tests; failed tests reported | IT | *(updated)* 14 test files, 261 tests (+608 sub-tests); `docs/TEST_LOG.md` (14 recorded failures and fixes) |
 | 5.4 | README, install, commands, expected outputs, schema, protocol, version | IT | `README.md`, `USER_GUIDE.md`, `data/schema.md`, `VERSION`; commands verified (§10) |
 | 5.5 | User guide with ≥5 example queries | IT | `USER_GUIDE.md` (10 queries) |
 | 6.1 | Ten deliverables | P | Items 2–9 exist; item 1 (report) not written; item 8 figures missing; item 10 partial |
 | 6.2 | Sixteen required tables | P | See gap analysis G-T |
 | 6.3 | Ten required figures | N | None |
-| App. A | Predicate reference with signatures, modes, examples, locations | P | `docs/PREDICATES.md` covers exported/documented predicates; internal helpers undocumented |
-| App. B | Queries for normal, **each fault class**, multi, incomplete, conflicting, explanation, maintenance | P | Handmade queries cover F_N, F_C, F_O, F_L, F_D, F_I, F_B and multi/incomplete/conflicting; **no handmade case for F_V, F_S, F_G, F_R, F_E, F_T** (they are covered by tests and generated cases) |
+| App. A | Predicate reference with signatures, modes, examples, locations | P | *(updated)* `docs/PREDICATES.md`: 188 documented predicates, including the internal helpers cited in the documentation; remaining internal helpers undocumented |
+| App. B | Queries for normal, **each fault class**, multi, incomplete, conflicting, explanation, maintenance | IT *(updated)* | `USER_GUIDE.md` has one worked example per class (demonstration cases `hm_11`–`hm_16` added for F_V, F_S, F_G, F_R, F_E, F_T; `tests/test_end_to_end.pl:every_class_has_a_worked_example`) |
 | App. C | Variable and threshold dictionary | IT | Dictionary §3–4, `thresholds.pl` |
 | App. F | Locked set or generator; expected and observed outputs | P | Both present; observed outputs in `results/traces/lk_*.pl`; expected *status* is not stored per case (only labels and actions) |
 | App. G | Dataset documentation | IT | `data/schema.md`, dictionary §7, 8.12–8.17, `data/generator.pl` |
@@ -190,7 +192,7 @@ The steam properties are linear interpolation in small IAPWS-IF97 tables typed i
 
 Generator-only relations (dictionary §7): ṁ_s = 24λ, P_1 = 1.75 ṁ_s (1 + r_P1), ΔP_v,ref = max(1.5, 2.5 + 55(1 − λ)), x_v,ref by inverse interpolation of the valve table, T_ex = T_sat(P_ex) + U(0, 2) K, T_l,out = T_l,in + ΔT_l, e_g = 100(N_r − 3000)/3000, Box–Muller noise. These are used to build cases, not to reason.
 
-Count: 42 numbered equations are implemented: 1–7, 13–15, 18–22, 26–31, 34, 35 and 37–55 (eqs. 4 and 6 share one predicate). Eq. 28 is implemented but never called. Eqs. 1, 4, 5, 6, 19, 20, 21 and 26 are computed only for the explanation trace. That leaves 33 equations that take part in diagnosis, ranking or evaluation, above the framework minimum of 25.
+Count *(updated)*: see `docs/EQUATION_AUDIT.md`: 55 numbered, 43 implemented (eq. 36 added in the validation phase), 46 mathematically distinct formulations, 32 engineering and computationally meaningful applications. Eq. 28 is implemented but never called; eqs. 1, 4, 5, 6, 19, 20, 21, 26 and 29 are display-only. The earlier figure of 33 counted the general form eq. 27 separately.
 
 ### 4.2 Not implemented (proposed or report-only)
 
@@ -199,10 +201,10 @@ Count: 42 numbered equations are implemented: 1–7, 13–15, 18–22, 26–31, 
 | 8 | Q̇ = ṁ c_p (T_out − T_in) | Not implemented; general form of eq. 23 |
 | 9, 10, 11 | ṁ = ρAv, Re, Ma | Not implemented; report-only (dictionary §5.2) |
 | 12 | ΔP_v = P_u − P_d | Not computed: ΔP_v is a measured input (`dp_v`) |
-| 16, 17 | V_rms, a_rms from samples | **Not implemented.** The dictionary (§5.3) states that the generator computes them from synthetic samples; it does not — it draws V_rms and a_rms directly (`data/generator.pl` `primary/3`, `supp/2`). Correct the dictionary or implement |
+| 16, 17 | V_rms, a_rms from samples | Not implemented: pre-processing outside the system; V_rms and a_rms are observed inputs. *(updated)* The dictionary previously claimed the generator computes them from samples; corrected in dictionary v0.4.1 (approved) |
 | 23, 24, 25 | Oil heat flow, cooler effectiveness, thermal resistance | Not implemented; report-only |
 | 32, 33 | Bayes' rule, chain rule | Not implemented by design: no calibrated probabilities |
-| 36 | Per-class accuracy (TP + TN)/N | Not output (TN is in `metrics_c*.csv`, so it can be computed) |
+| 36 | Per-class accuracy (TP + TN)/N | *(updated)* Implemented in the validation phase: `metrics:per_class_ext/2`, output in `results/v2/metrics_c*.csv` |
 
 ---
 
@@ -381,10 +383,6 @@ Per fault (generated from the knowledge base on the audit date; the symptom's va
 - Supporting symptoms (evidence weight 0.5, abduction cover): speed_hunting, speed_offset
 - Action `a_fo_trip` (correct): Trip the unit or close the stop valves manually; confirm that speed is falling. Prerequisites: `[operations_approval]`. Safety constraints: `[]`
 - Action `a_fo_test` (inspect): Inspect the trip valve and overspeed protection; repeat the trip test before return to service. Prerequisites: `[permit_to_work,loto(steam_isolation),unit_tripped]`. Safety constraints: `[requires(unit_tripped)]`
-Warning: [Thread main] /private/tmp/claude-501/-Users-buyletlive-Projects-turbine-es/3f6f408d-1c04-4a73-8d8a-b7ef03357d73/scratchpad/faults.pl:17: go, halt
-Warning: [Thread main]   Initialization goal called halt(0).
-Warning: [Thread main]   The program entry point should be called using initialization/2.
-Warning: [Thread main]   Consider using library(main).
 
 #### `fn_normal`: Normal operation
 
@@ -502,7 +500,7 @@ Median of 50 runs per case, Apple-silicon laptop: C5 median 0.945 ms, max 1.350 
 
 ## 9. Software testing
 
-`tests/run_tests.pl` loads 13 files (241 top-level tests, 548 parameterised sub-tests; all pass on 2026-12-14, 0.49 s):
+`tests/run_tests.pl` loads 14 files *(updated)*: 261 top-level tests, 608 parameterised sub-tests; all pass at the end of the validation phase (2026-12-14):
 
 | File | Tests | Covers |
 |---|---|---|
@@ -517,10 +515,11 @@ Median of 50 runs per case, Apple-silicon laptop: C5 median 0.945 ms, max 1.350 
 | `test_engine.pl` | 23 | Statuses, coverage gate, ties, safety ranking, modes, options, determinism, errors |
 | `test_explain.pl` | 8 | Completeness on every handmade case, incomplete traces, printed text |
 | `test_planner.pl` | 15 | Valid plan per class, priorities, 7 broken plans, expected actions |
-| `test_end_to_end.pl` | 9 | Every handmade case, multi-fault modes, generator consistency at σ 0, reproducibility, distribution |
+| `test_end_to_end.pl` | 11 | Every handmade case (18 with `hm_11`–`hm_16`), a worked example for every class, multi-fault modes, generator consistency at σ 0, reproducibility, distribution |
 | `test_cuts.pl` | 8 | Every `% CUT` against a cut-free copy; SLD tracer against direct execution |
+| `test_metrics.pl` *(updated)* | 18 | Every evaluation metric on hand-calculated fixtures, including ambiguity-aware metrics and zero denominators |
 
-Not covered by tests: `experiments/metrics.pl`, `experiments/run_all.pl`, `experiments/export_tex.pl`, `docs/gen_docs.pl`, `main.pl` printing. Recorded failures and fixes: `docs/TEST_LOG.md` (13 entries); post-lock changes: `docs/CHANGELOG.md` (1 change, explanation import only).
+Not covered by unit tests: `experiments/run_all.pl` (verified instead by reproducing the historical results field by field), `experiments/export_tex.pl`, `docs/gen_docs.pl`, `main.pl` printing. Recorded failures and fixes: `docs/TEST_LOG.md` (13 entries); post-lock changes: `docs/CHANGELOG.md` (1 change, explanation import only).
 
 ---
 
@@ -541,8 +540,8 @@ Commands (verified on 2026-12-14 unless stated):
 | Regenerate docs | `swipl -g gen_docs -t halt docs/gen_docs.pl` | Output identical to committed `PREDICATES.md`, `RULES.md` |
 | Dev set | `swipl -g "generate_set(dev)" -t halt data/generator.pl` | Byte-identical regeneration verified 2026-12-04 |
 | Locked set | `generate_set(locked)` | Refused: "No permission to overwrite locked_set" (file is read-only) |
-| Experiments | `swipl -g run_all -t halt experiments/run_all.pl` (≈ 1 min) | Run 2026-12-04; checksum OK; second run reproduced all non-timing numbers exactly. Not rerun in this audit to avoid rewriting committed timing files |
-| Dev experiments | `swipl -g run_dev -t halt experiments/run_all.pl` | Run 2026-12-04 |
+| Experiments *(updated)* | `swipl -g run_all -t halt experiments/run_all.pl` (≈ 1 min) | Now writes `results/v2/` and refuses the historical directories and non-empty directories; `reproduce_historical/1` and `compare_results/2` reproduce and compare the 2026-12-04 results (36 CSVs identical in every non-timing field) |
+| Documentation check *(updated)* | `swipl -g check_doc_claims -t halt experiments/check_doc_claims.pl` | Every predicate, file and test named in the formal documents exists |
 
 Dataset loading: `main.pl` `load_all_cases/0` clears the store and loads `cases_handmade.pl`, `cases_dev.pl`, `cases_locked.pl` if present; `case_db:load_cases/1` loads any case file and rejects unknown terms. Expected outputs: `README.md` table of `results/` files.
 
@@ -554,12 +553,13 @@ Known environment issues: macOS has no `timeout` command (irrelevant to the syst
 
 Discrepancies between documentation and code found in this audit:
 
-1. Dictionary §5.3 says eqs. 16–17 (V_rms, a_rms) are computed from synthetic samples by the generator; the generator draws them directly.
+1. Dictionary §5.3 said eqs. 16–17 (V_rms, a_rms) are computed from synthetic samples by the generator; the generator draws them directly. *(updated: dictionary corrected, v0.4.1)*
 2. `thresholds.pl` records status `s` for 2 rows (V_rms, N_r) and `a` for 26; the dictionary's "A, L" rows are not yet backed by literature and no row has status `l`.
 3. Eq. 28 (`zscore/4`) and the generic eq. 51 helper (`evidence_norm/3`) are implemented and unit-tested but unused by the reasoning; `evidence.pl` implements eq. 51 per dictionary 8.7.
 4. Eqs. 1, 4/6, 19, 20, 21, 26 are computed and shown in explanations but drive no symptom; the report must not present them as diagnostic.
 5. `docs/TRACEABILITY.md` maps SPEC requirements, not the framework's objectives (this audit adds `RESEARCH_TRACEABILITY.md`).
-6. `VERSION` lacks the editor/IDE that framework §5.1 asks for.
+6. `VERSION` lacked the editor/IDE that framework §5.1 asks for. *(updated: recorded)*
+7. *(found in the validation phase)* Dictionary 8.12 says supporting effects are drawn in the borderline band, but the F_D supporting T_in effect (452–462 °C) is in the warn band of `inlet_out_of_range`; 11 of the 18 locked F_D-without-F_T cases show that symptom (`docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §5). Decision pending.
 
 Methodological weaknesses:
 

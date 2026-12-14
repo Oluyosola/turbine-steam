@@ -131,6 +131,10 @@ option_domain(weights(P, S))      :- number(P), number(S), P >= 0, S >= 0.
 
 %  ---------------------------------------------------------------- modes
 
+%! run_modes(+Case, +Modes, +Opts, +Table, -Fired, -Abd, -Cons) is det.
+%  Runs the selected modes: Fired = Fault-RuleId-Support for each deductive
+%  rule that fires; Abd = abductive explanations; Cons = cons(Conflicts,
+%  Diagnoses) or none.
 run_modes(C, Modes, Opts, Table, Fired, Abd, Cons) :-
     (   memberchk(deductive, Modes)
     ->  findall(F-R-S, fault_rule(R, F, C, Opts, S), Fired)
@@ -147,7 +151,8 @@ run_modes(C, Modes, Opts, Table, Fired, Abd, Cons) :-
     ;   Cons = none
     ).
 
-%  candidates(+Opts, +Fired, +Abd, +Cons, -Cands): the union of all modes.
+%! candidates(+Opts, +Fired, +Abd, +Cons, -Cands) is det.
+%  The union of all modes.
 candidates(Opts, Fired, Abd, Cons, Cands) :-
     findall([F], member(F-_-_, Fired), Ded),
     (   Cons = cons(_, Ds) -> true ; Ds = [] ),
@@ -161,7 +166,8 @@ candidates(Opts, Fired, Abd, Cons, Cands) :-
 
 singleton([_]).
 
-%  rejections(+Modes, +Table, +Opts, +Cands, -Rejected): FaultSet-Reason for
+%! rejections(+Modes, +Table, +Opts, +Cands, -Rejected) is det.
+%  FaultSet-Reason for
 %  each candidate the consistency mode finds inconsistent (first reason).
 rejections(Modes, Table, Opts, Cands, Rejected) :-
     (   memberchk(consistency, Modes)
@@ -173,7 +179,8 @@ rejections(Modes, Table, Opts, Cands, Rejected) :-
 
 %  ---------------------------------------------------------------- ranking
 
-%  rank(+Table, +Opts, +Ev, +Cands, -Ranked, -Top): SPEC 4.5. Keys: safety
+%! rank(+Table, +Opts, +Ev, +Cands, -Ranked, -Top) is det.
+%  SPEC 4.5. Keys: safety
 %  (0 first), size, then -C; ties keep alphabetical order and form Top.
 rank(Table, Opts, Ev, Cands, Ranked, Top) :-
     (   option(evidence(on), Opts)
@@ -203,7 +210,7 @@ safety_severe(Table, H) :-
     role(F, S, primary),                 % dictionary 8.19
     tab_status(Table, S, present(severe)).
 
-%  conclude(+Modes, +Ranked0, +Top, +Present, +Kappa, +Kmin, -Status, -Diagnoses, -Ranked)
+%! conclude(+Modes, +Ranked0, +Top, +Present, +Kappa, +Kmin, -Status, -Diagnoses, -Ranked) is det.
 %  Dictionary 6.4 and 8.6.
 conclude(Modes, Ranked0, Top, Present, Kappa, Kmin, Status, Diagnoses, Ranked) :-
     (   Ranked0 = [_|_]
@@ -217,7 +224,8 @@ conclude(Modes, Ranked0, Top, Present, Kappa, Kmin, Status, Diagnoses, Ranked) :
     ;   Status = insufficient_evidence, Diagnoses = [], Ranked = []
     ).
 
-%  basis(+Pred, +Fired, +Abd, +Cons, -Basis): Fault-Why for the plan trace.
+%! basis(+Pred, +Fired, +Abd, +Cons, -Basis) is det.
+%  Fault-Why for the plan trace.
 basis(Pred, Fired, Abd, Cons, Basis) :-
     findall(F-Why,
             ( member(F, Pred),
@@ -232,6 +240,8 @@ basis(Pred, Fired, Abd, Cons, Basis) :-
 
 %  ---------------------------------------------------------------- trace
 
+%! build_trace(+State, -Trace) is det.
+%  The step/2 terms of SPEC 6 from the state of one diagnose/3 call.
 build_trace(t(C, Modes, Opts, Table, Fired, Abd, Cons, Rejected, Ranked,
               Present, Kappa, Kmin, Missing, Suspect, Status, Diagnoses,
               Plan, Basis),

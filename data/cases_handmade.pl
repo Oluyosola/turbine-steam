@@ -372,3 +372,212 @@ flag(hm_10, frozen_vars, []).
 label(hm_10, [fb_bearing]).
 expected_actions(hm_10, [a_fb_confirm,a_fb_replace]).
 provenance(hm_10, handmade('ambiguous: hot bearing with the lube-oil measurements missing')).
+
+% ---------------------------------------------------------------------------
+% Demonstration cases added 2026-12-14 (data/handmade_builder.pl): one per fault
+% class that had no worked example. Not part of the development or locked
+% evaluation sets; not experimental evidence. Synthetic values, not plant data.
+
+% hm_11: valve does not follow its command: opening 90 % where 80 % gives the measured flow
+case(hm_11, full_load, [single]).
+obs(hm_11, p_in, 60).
+obs(hm_11, t_in, 480).
+obs(hm_11, p_1, 42).
+obs(hm_11, p_ex, 8).
+obs(hm_11, t_ex, 41.5).
+obs(hm_11, m_s, 24).
+obs(hm_11, n_r, 3000).
+obs(hm_11, p_o, 1.5).
+obs(hm_11, t_b, 85).
+obs(hm_11, t_l_in, 45).
+obs(hm_11, t_l_out, 60).
+obs(hm_11, dp_v, 2.5).
+obs(hm_11, e_g, 0).
+obs(hm_11, sigma_n, 1).
+obs(hm_11, v_rms, 1.8).
+obs(hm_11, v_rms_2, 1.8).
+obs(hm_11, a_rms, 4).
+obs(hm_11, f_v, 1).
+obs(hm_11, eta_t, 0.84).
+obs(hm_11, dt_case, 10).
+obs(hm_11, z_ax, 0.05).
+obs(hm_11, w_oil, 40).
+obs(hm_11, p_gl, 20).
+obs(hm_11, x_v, 90).
+obs(hm_11, p_sh, 24.279).
+flag(hm_11, trip_cmd, false).
+flag(hm_11, drain_alarm, false).
+flag(hm_11, frozen_vars, []).
+label(hm_11, [fv_valve]).
+expected_actions(hm_11, [a_fv_repair,a_fv_stroke_test]).
+provenance(hm_11, handmade('valve does not follow its command: opening 90 % where 80 % gives the measured flow')).
+
+% hm_12: gland steam leaking into the bearing housing: water in oil 150 ppm
+case(hm_12, part_load, [single]).
+obs(hm_12, p_in, 60).
+obs(hm_12, t_in, 480).
+obs(hm_12, p_1, 25.2).
+obs(hm_12, p_ex, 8).
+obs(hm_12, t_ex, 41.5).
+obs(hm_12, m_s, 14.4).
+obs(hm_12, n_r, 3000).
+obs(hm_12, p_o, 1.5).
+obs(hm_12, t_b, 85).
+obs(hm_12, t_l_in, 45).
+obs(hm_12, t_l_out, 60).
+obs(hm_12, dp_v, 24.5).
+obs(hm_12, x_v, 22.878).
+obs(hm_12, e_g, 0).
+obs(hm_12, sigma_n, 1).
+obs(hm_12, v_rms, 1.8).
+obs(hm_12, v_rms_2, 1.8).
+obs(hm_12, a_rms, 4).
+obs(hm_12, f_v, 1).
+obs(hm_12, eta_t, 0.84).
+obs(hm_12, dt_case, 10).
+obs(hm_12, z_ax, 0.05).
+obs(hm_12, p_gl, 20).
+obs(hm_12, w_oil, 150).
+obs(hm_12, p_sh, 14.567).
+flag(hm_12, trip_cmd, false).
+flag(hm_12, drain_alarm, false).
+flag(hm_12, frozen_vars, []).
+label(hm_12, [fs_seal]).
+expected_actions(hm_12, [a_fs_check,a_fs_correct]).
+provenance(hm_12, handmade('gland steam leaking into the bearing housing: water in oil 150 ppm')).
+
+% hm_13: governor hunting: speed standard deviation 9 rpm
+case(hm_13, full_load, [single]).
+obs(hm_13, p_in, 60).
+obs(hm_13, t_in, 480).
+obs(hm_13, p_1, 42).
+obs(hm_13, p_ex, 8).
+obs(hm_13, t_ex, 41.5).
+obs(hm_13, m_s, 24).
+obs(hm_13, n_r, 3000).
+obs(hm_13, p_o, 1.5).
+obs(hm_13, t_b, 85).
+obs(hm_13, t_l_in, 45).
+obs(hm_13, t_l_out, 60).
+obs(hm_13, dp_v, 2.5).
+obs(hm_13, x_v, 80).
+obs(hm_13, e_g, 0).
+obs(hm_13, v_rms, 1.8).
+obs(hm_13, v_rms_2, 1.8).
+obs(hm_13, a_rms, 4).
+obs(hm_13, f_v, 1).
+obs(hm_13, eta_t, 0.84).
+obs(hm_13, dt_case, 10).
+obs(hm_13, z_ax, 0.05).
+obs(hm_13, w_oil, 40).
+obs(hm_13, p_gl, 20).
+obs(hm_13, sigma_n, 9).
+obs(hm_13, p_sh, 24.279).
+flag(hm_13, trip_cmd, false).
+flag(hm_13, drain_alarm, false).
+flag(hm_13, frozen_vars, []).
+label(hm_13, [fg_governor]).
+expected_actions(hm_13, [a_fg_check,a_fg_retune]).
+provenance(hm_13, handmade('governor hunting: speed standard deviation 9 rpm')).
+
+% hm_14: rotor unbalance: 1X vibration 6.2 mm/s on both probes
+case(hm_14, full_load, [single]).
+obs(hm_14, p_in, 60).
+obs(hm_14, t_in, 480).
+obs(hm_14, p_1, 42).
+obs(hm_14, p_ex, 8).
+obs(hm_14, t_ex, 41.5).
+obs(hm_14, m_s, 24).
+obs(hm_14, n_r, 3000).
+obs(hm_14, p_o, 1.5).
+obs(hm_14, t_b, 85).
+obs(hm_14, t_l_in, 45).
+obs(hm_14, t_l_out, 60).
+obs(hm_14, dp_v, 2.5).
+obs(hm_14, x_v, 80).
+obs(hm_14, e_g, 0).
+obs(hm_14, sigma_n, 1).
+obs(hm_14, a_rms, 4).
+obs(hm_14, eta_t, 0.84).
+obs(hm_14, dt_case, 10).
+obs(hm_14, z_ax, 0.05).
+obs(hm_14, w_oil, 40).
+obs(hm_14, p_gl, 20).
+obs(hm_14, v_rms, 6.2).
+obs(hm_14, v_rms_2, 6.1).
+obs(hm_14, f_v, 1).
+obs(hm_14, p_sh, 24.279).
+flag(hm_14, trip_cmd, false).
+flag(hm_14, drain_alarm, false).
+flag(hm_14, frozen_vars, []).
+label(hm_14, [fr_rotor]).
+expected_actions(hm_14, [a_fr_analyse,a_fr_correct]).
+provenance(hm_14, handmade('rotor unbalance: 1X vibration 6.2 mm/s on both probes')).
+
+% hm_15: deposits: efficiency 0.81 and first-stage pressure 7 % above the clean value
+case(hm_15, full_load, [single]).
+obs(hm_15, p_in, 60).
+obs(hm_15, t_in, 480).
+obs(hm_15, p_ex, 8).
+obs(hm_15, t_ex, 41.5).
+obs(hm_15, m_s, 24).
+obs(hm_15, n_r, 3000).
+obs(hm_15, p_o, 1.5).
+obs(hm_15, t_b, 85).
+obs(hm_15, t_l_in, 45).
+obs(hm_15, t_l_out, 60).
+obs(hm_15, dp_v, 2.5).
+obs(hm_15, x_v, 80).
+obs(hm_15, e_g, 0).
+obs(hm_15, sigma_n, 1).
+obs(hm_15, v_rms, 1.8).
+obs(hm_15, v_rms_2, 1.8).
+obs(hm_15, a_rms, 4).
+obs(hm_15, f_v, 1).
+obs(hm_15, dt_case, 10).
+obs(hm_15, z_ax, 0.05).
+obs(hm_15, w_oil, 40).
+obs(hm_15, p_gl, 20).
+obs(hm_15, eta_t, 0.81).
+obs(hm_15, p_1, 44.94).
+obs(hm_15, p_sh, 23.412).
+flag(hm_15, trip_cmd, false).
+flag(hm_15, drain_alarm, false).
+flag(hm_15, frozen_vars, []).
+label(hm_15, [fe_fouling]).
+expected_actions(hm_15, [a_fe_clean,a_fe_test]).
+provenance(hm_15, handmade('deposits: efficiency 0.81 and first-stage pressure 7 % above the clean value')).
+
+% hm_16: low inlet pressure from the boiler: 53 bar(a)
+case(hm_16, part_load, [single]).
+obs(hm_16, t_in, 480).
+obs(hm_16, p_1, 25.2).
+obs(hm_16, p_ex, 8).
+obs(hm_16, t_ex, 41.5).
+obs(hm_16, m_s, 14.4).
+obs(hm_16, n_r, 3000).
+obs(hm_16, p_o, 1.5).
+obs(hm_16, t_b, 85).
+obs(hm_16, t_l_in, 45).
+obs(hm_16, t_l_out, 60).
+obs(hm_16, dp_v, 24.5).
+obs(hm_16, x_v, 22.878).
+obs(hm_16, e_g, 0).
+obs(hm_16, sigma_n, 1).
+obs(hm_16, v_rms, 1.8).
+obs(hm_16, v_rms_2, 1.8).
+obs(hm_16, a_rms, 4).
+obs(hm_16, f_v, 1).
+obs(hm_16, eta_t, 0.84).
+obs(hm_16, dt_case, 10).
+obs(hm_16, z_ax, 0.05).
+obs(hm_16, w_oil, 40).
+obs(hm_16, p_gl, 20).
+obs(hm_16, p_in, 53).
+obs(hm_16, p_sh, 14.421).
+flag(hm_16, trip_cmd, false).
+flag(hm_16, drain_alarm, false).
+flag(hm_16, frozen_vars, []).
+label(hm_16, [ft_steam_condition]).
+expected_actions(hm_16, [a_ft_boiler,a_ft_restrict]).
+provenance(hm_16, handmade('low inlet pressure from the boiler: 53 bar(a)')).
