@@ -1,6 +1,6 @@
 # Engineering Dictionary — Steam-Turbine Fault Diagnosis Expert System
 
-Version 0.4 (2026-12-04). v0.4 adds §8, the build decisions. Source for report Appendix C (variables and thresholds) and Appendix D (equations).
+Version 0.4.1 (2026-12-14). v0.4 added §8, the build decisions; v0.4.1 corrects the status of eqs. 16–17 (§5.3) and adds the equation-audit reference (§5.11). Source for report Appendix C (variables and thresholds) and Appendix D (equations).
 
 **Changes from 0.2** (second pre-build review): band edges are defined (a limit value belongs to the less severe band, so N_r severe becomes "> 1.10 N_ref"); flags are now three-valued (`true`, `false` or missing = unknown); per-regime reference values (§4.5); the valve characteristic table for eq. 13 (§4.6); the core variable set for κ (§4.7); a symptom applicability table, so speed, valve, efficiency and power-residual symptoms are evaluated only in synchronised steady regimes (§4.8); exact definitions for the composite, vibration-order and flag-based symptoms (§4.9); the d2 critical-speed band and the d3 vacuum flag (§4.10); a coupled-variable rule for the generator (§7).
 
@@ -325,8 +325,8 @@ Each equation names the predicate that implements it. Equations marked *report-o
 ### 5.3 Rotor, bearing and vibration
 | # | Equation | Predicate |
 |---|---|---|
-| 16 | V_rms = √(1/n Σ v_i²) | generator (computed from synthetic samples), stored in the case |
-| 17 | a_rms = √(1/n Σ a_i²) | as above |
+| 16 | V_rms = √(1/n Σ v_i²) | report-only: computed by the vibration-monitoring pre-processing outside the expert system; V_rms enters as an observed input (`obs/3`). The generator draws V_rms directly; it does not sample v_i (corrected in v0.4.1, see `docs/EQUATION_AUDIT.md`) |
+| 17 | a_rms = √(1/n Σ a_i²) | as eq. 16, for a_rms |
 | 18 | e_N = (N_r − N_ref) / N_ref | `indicator(C, speed_error, V)` |
 | 19 | e_b = (T_b − T_b,ref) / T_b,ref | `indicator(C, bearing_temp_dev, V)` |
 | 20 | e_o = (P_o − P_o,ref) / P_o,ref | `indicator(C, oil_pressure_dev, V)` |
@@ -389,7 +389,7 @@ Symbols: ⊨ entailment, ⊭ non-entailment, ⊥ falsum, ab(c) "component c is a
 | 54 | Exact-match accuracy = (1/N) Σ_j [Ŷ_j = Y_j] | multi-fault cases |
 | 55 | Obs coverage κ = \|Obs⁰ ∪ Obs⁺\| / \|core variables\| | gate for concluding F_N |
 
-That makes 55 numbered equations, of which about 40 are computed or directly used in reasoning (the brief recommends 35–45).
+That makes 55 numbered equations. The audit of 2026-12-14 (§5.11) found 43 implemented, of which 32 are distinct engineering or computational applications used in diagnosis, pre-processing, evidence ranking or evaluation.
 
 ### 5.10 Nominal design-point check (verify the steam values against an IAPWS-IF97 table before the dataset is locked)
 - At 60 bar, 480 °C: h_in ≈ 3374 kJ/kg, s_in ≈ 6.816 kJ/(kg·K). These are interpolated between the 450 °C and 500 °C table entries.
@@ -398,9 +398,10 @@ That makes 55 numbered equations, of which about 40 are computed or directly use
 - Ẇ_t = 24 × 1043 ≈ 25.0 MW; P_sh = 0.97 × 25.0 ≈ 24.3 MW; τ = P_sh / ω ≈ 77 kN·m at ω = 314.16 rad/s.
 - Dimensional check: kg/s × kJ/kg = kW ✓; W / (rad/s) = N·m ✓.
 
----
 
-## 6. Fault signatures (the source for the rule base and the causal model)
+### 5.11 Equation audit (v0.4.1)
+
+`docs/EQUATION_AUDIT.md` classifies every numbered equation by its use in the implementation and checks units and applicability. Counts: 55 numbered equations; 46 mathematically distinct formulations (eqs. 4 and 6 state the same relation; eqs. 15, 18, 19, 20, 47 and 48 are instances of the relative deviation, eq. 27; eqs. 26 and 50 are instances of the normalised deviation, eq. 29); 32 engineering and computationally meaningful applications. Eq. 36 (per-class accuracy) is implemented in the evaluation since v0.4.1. Eqs. 19, 20 and 26 are ratios on the Celsius or gauge-pressure scale and are display-only; their values depend on the zero of the scale. (the source for the rule base and the causal model)
 
 ### 6.1 Mechanism groups (primary evidence)
 
