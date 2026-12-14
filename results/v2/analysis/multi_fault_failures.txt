@@ -1,0 +1,290 @@
+Multiple-fault failure analysis, full system (C5), locked set
+Group 1 (union-credit failures in Test C): [lk_0176,lk_0177,lk_0178,lk_0179,lk_0180,lk_0181,lk_0182,lk_0189,lk_0194,lk_0197,lk_0203,lk_0204] cases
+Group 2 (union-credit correct, strict incorrect): [lk_0200]
+
+=== lk_0176 (group1) test C, regime full_load, noise sigma 2
+label (expected fault set): [fg_governor,fv_valve]
+injected mechanisms: [m_fg_hunting,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[fv_valve]]
+ranked (relative confidence): [0.9999999995263185-[fv_valve]]
+present symptoms: [speed_hunting,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(severe),speed_hunting-present(warn),speed_offset-borderline,efficiency_drop-borderline,overspeed-borderline]
+not evaluated: []
+fired deductive rules: [m_fv_response-fv_valve]
+abductive candidates: [[fv_valve]]
+conflicts: [[control_valve,governor,overspeed_protection],[control_valve,steam_path]]
+consistency-based diagnoses: [[fv_valve]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 2.6468; E(first concluded set) = 2.1111 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fv_valve]]
+cause class: subset_minimality
+
+=== lk_0177 (group1) test C, regime part_load, noise sigma 2
+label (expected fault set): [fe_fouling,fv_valve]
+injected mechanisms: [m_fe_deposit,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[fe_fouling]]
+ranked (relative confidence): [0.9999999996666666-[fe_fouling]]
+present symptoms: [axial_shift,efficiency_drop,stage_pressure_residual_high,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(warn),speed_hunting-borderline,efficiency_drop-present(severe),stage_pressure_residual_high-present(warn),axial_shift-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fe_deposit-fe_fouling]
+abductive candidates: [[fe_fouling]]
+conflicts: [[steam_path]]
+consistency-based diagnoses: [[fe_fouling]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 3.5562; E(first concluded set) = 3.0000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fe_fouling]]
+cause class: subset_minimality
+
+=== lk_0178 (group1) test C, regime startup, noise sigma 0
+label (expected fault set): [fd_water_induction,ft_steam_condition]
+injected mechanisms: [m_fd_drain,m_ft_inlet]
+missing variables: []
+status: diagnosed; concluded sets: [[fd_water_induction]]
+ranked (relative confidence): [0.9999999995-[fd_water_induction]]
+present symptoms: [axial_shift,drain_alarm,inlet_out_of_range]
+non-absent symptoms (status): [axial_shift-present(warn),inlet_out_of_range-present(warn),drain_alarm-present(warn)]
+not evaluated: [valve_flow_residual_high-regime(startup),speed_hunting-regime(startup),speed_offset-regime(startup),efficiency_drop-regime(startup),stage_pressure_residual_high-regime(startup),stage_pressure_residual_low-regime(startup),power_residual_high-regime(startup)]
+fired deductive rules: [m_fd_drain-fd_water_induction]
+abductive candidates: [[fd_water_induction]]
+conflicts: [[casing_drains,rotor],[casing_drains,steam_supply]]
+consistency-based diagnoses: [[fd_water_induction]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 2.5000; E(first concluded set) = 2.0000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fd_water_induction]]
+cause class: subset_minimality
+
+=== lk_0179 (group1) test C, regime startup, noise sigma 1
+label (expected fault set): [fb_bearing,fl_lubrication]
+injected mechanisms: [m_fb_damage,m_fl_cooling]
+missing variables: []
+status: diagnosed; concluded sets: [[fl_lubrication]]
+ranked (relative confidence): [0.9999999994267895-[fl_lubrication]]
+present symptoms: [hf_accel_high,oil_temp_high]
+non-absent symptoms (status): [oil_temp_high-present(warn),oil_temp_rise_high-borderline,hf_accel_high-present(severe),vibration_high_1x_2x-borderline]
+not evaluated: [valve_flow_residual_high-regime(startup),speed_hunting-regime(startup),speed_offset-regime(startup),efficiency_drop-regime(startup),stage_pressure_residual_high-regime(startup),stage_pressure_residual_low-regime(startup),power_residual_high-regime(startup)]
+fired deductive rules: [m_fl_cooling-fl_lubrication]
+abductive candidates: [[fl_lubrication]]
+conflicts: [[lube_system]]
+consistency-based diagnoses: [[fl_lubrication]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 2.6137; E(first concluded set) = 1.7446 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fl_lubrication]]
+cause class: subset_minimality
+
+=== lk_0180 (group1) test C, regime full_load, noise sigma 0
+label (expected fault set): [fg_governor,fv_valve]
+injected mechanisms: [m_fg_offset,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[fv_valve]]
+ranked (relative confidence): [0.9999999994796612-[fv_valve]]
+present symptoms: [speed_offset,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(severe),speed_hunting-borderline,speed_offset-present(severe)]
+not evaluated: []
+fired deductive rules: [m_fv_response-fv_valve]
+abductive candidates: [[fv_valve]]
+conflicts: [[control_valve,governor,overspeed_protection],[control_valve,steam_path]]
+consistency-based diagnoses: [[fv_valve]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 2.4218; E(first concluded set) = 1.9218 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fv_valve]]
+cause class: subset_minimality
+
+=== lk_0181 (group1) test C, regime full_load, noise sigma 1
+label (expected fault set): [fe_fouling,fv_valve]
+injected mechanisms: [m_fe_deposit,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[fe_fouling]]
+ranked (relative confidence): [0.9999999996-[fe_fouling]]
+present symptoms: [efficiency_drop,stage_pressure_residual_high,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(warn),speed_hunting-borderline,efficiency_drop-present(severe),stage_pressure_residual_high-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fe_deposit-fe_fouling]
+abductive candidates: [[fe_fouling]]
+conflicts: [[steam_path]]
+consistency-based diagnoses: [[fe_fouling]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 3.2588; E(first concluded set) = 2.5000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fe_fouling]]
+cause class: subset_minimality
+
+=== lk_0182 (group1) test C, regime full_load, noise sigma 2
+label (expected fault set): [fd_water_induction,ft_steam_condition]
+injected mechanisms: [m_fd_drain,m_ft_superheat]
+missing variables: []
+status: diagnosed; concluded sets: [[fd_water_induction]]
+ranked (relative confidence): [0.4255807747854823-[fd_water_induction],0.5744192250048861-[fr_rotor,ft_steam_condition]]
+present symptoms: [drain_alarm,inlet_out_of_range,low_superheat]
+non-absent symptoms (status): [efficiency_drop-borderline,low_superheat-present(warn),inlet_out_of_range-present(severe),vibration_high_1x_2x-borderline,drain_alarm-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fd_drain-fd_water_induction]
+abductive candidates: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+conflicts: [[casing_drains,rotor],[casing_drains,steam_supply]]
+consistency-based diagnoses: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+deductive singletons rejected (reason): []
+counterfactual on the label set:
+  evidence E(label set) = 3.2401; E(first concluded set) = 2.0301 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fd_water_induction]]
+cause class: subset_minimality
+
+=== lk_0189 (group1) test C, regime startup, noise sigma 2
+label (expected fault set): [fd_water_induction,fr_rotor]
+injected mechanisms: [m_fd_casing,m_fr_sync]
+missing variables: []
+status: diagnosed; concluded sets: [[fd_water_induction]]
+ranked (relative confidence): [0.42279722637869144-[fd_water_induction],0.5772027734521896-[fr_rotor,ft_steam_condition]]
+present symptoms: [axial_shift,casing_dt_high,inlet_out_of_range,vibration_high_1x_2x]
+non-absent symptoms (status): [bearing_temp_high-borderline,axial_shift-present(warn),casing_dt_high-present(warn),inlet_out_of_range-present(warn),vibration_high_1x_2x-present(severe)]
+not evaluated: [valve_flow_residual_high-regime(startup),speed_hunting-regime(startup),speed_offset-regime(startup),efficiency_drop-regime(startup),stage_pressure_residual_high-regime(startup),stage_pressure_residual_low-regime(startup),power_residual_high-regime(startup)]
+fired deductive rules: [m_fr_sync-fr_rotor,m_fd_casing-fd_water_induction]
+abductive candidates: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+conflicts: [[casing_drains,rotor],[casing_drains,steam_supply]]
+consistency-based diagnoses: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+deductive singletons rejected (reason): [[fr_rotor]-unexplained(inlet_out_of_range)]
+counterfactual on the label set:
+  evidence E(label set) = 3.4130; E(first concluded set) = 2.5000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fd_water_induction]]
+cause class: subset_minimality
+
+=== lk_0194 (group1) test C, regime part_load, noise sigma 2
+label (expected fault set): [fe_fouling,fv_valve]
+injected mechanisms: [m_fe_erosion,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[fe_fouling]]
+ranked (relative confidence): [0.9999999996666666-[fe_fouling]]
+present symptoms: [axial_shift,efficiency_drop,stage_pressure_residual_low,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(severe),speed_hunting-borderline,efficiency_drop-present(severe),stage_pressure_residual_low-present(warn),axial_shift-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fv_response-fv_valve,m_fe_erosion-fe_fouling]
+abductive candidates: [[fe_fouling]]
+conflicts: [[steam_path]]
+consistency-based diagnoses: [[fe_fouling]]
+deductive singletons rejected (reason): [[fv_valve]-unexplained(axial_shift)]
+counterfactual on the label set:
+  evidence E(label set) = 3.9503; E(first concluded set) = 3.0000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fe_fouling]]
+cause class: subset_minimality
+
+=== lk_0197 (group1) test C, regime full_load, noise sigma 1
+label (expected fault set): [fd_water_induction,fr_rotor]
+injected mechanisms: [m_fd_casing,m_fr_sync]
+missing variables: []
+status: diagnosed; concluded sets: [[fd_water_induction]]
+ranked (relative confidence): [0.4545454544628099-[fd_water_induction],0.5454545453553719-[fr_rotor,ft_steam_condition]]
+present symptoms: [axial_shift,casing_dt_high,inlet_out_of_range,vibration_high_1x_2x]
+non-absent symptoms (status): [axial_shift-present(warn),casing_dt_high-present(severe),inlet_out_of_range-present(warn),vibration_high_1x_2x-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fr_sync-fr_rotor,m_fd_casing-fd_water_induction]
+abductive candidates: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+conflicts: [[casing_drains,rotor],[casing_drains,steam_supply]]
+consistency-based diagnoses: [[fd_water_induction],[fr_rotor,ft_steam_condition]]
+deductive singletons rejected (reason): [[fr_rotor]-unexplained(inlet_out_of_range)]
+counterfactual on the label set:
+  evidence E(label set) = 3.0000; E(first concluded set) = 2.5000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fd_water_induction]]
+cause class: subset_minimality
+
+=== lk_0203 (group1) test C, regime full_load, noise sigma 1
+label (expected fault set): [fg_governor,ft_steam_condition,fv_valve]
+injected mechanisms: [m_fg_offset,m_ft_inlet,m_fv_response]
+missing variables: []
+status: diagnosed; concluded sets: [[ft_steam_condition,fv_valve]]
+ranked (relative confidence): [0.9999999996658787-[ft_steam_condition,fv_valve]]
+present symptoms: [inlet_out_of_range,speed_offset,valve_flow_residual_high]
+non-absent symptoms (status): [valve_flow_residual_high-present(severe),speed_hunting-borderline,speed_offset-present(warn),efficiency_drop-borderline,inlet_out_of_range-present(severe)]
+not evaluated: []
+fired deductive rules: [m_fv_response-fv_valve,m_ft_inlet-ft_steam_condition]
+abductive candidates: [[ft_steam_condition,fv_valve]]
+conflicts: [[casing_drains,steam_supply],[control_valve,governor,overspeed_protection],[control_valve,steam_path]]
+consistency-based diagnoses: [[ft_steam_condition,fv_valve]]
+deductive singletons rejected (reason): [[ft_steam_condition]-unexplained(speed_offset),[fv_valve]-unexplained(inlet_out_of_range)]
+counterfactual on the label set:
+  evidence E(label set) = 3.4929; E(first concluded set) = 2.9929 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[ft_steam_condition,fv_valve]]
+cause class: subset_minimality
+
+=== lk_0204 (group1) test C, regime part_load, noise sigma 2
+label (expected fault set): [fd_water_induction,fl_lubrication,fr_rotor]
+injected mechanisms: [m_fd_drain,m_fl_cooling,m_fr_sync]
+missing variables: []
+status: diagnosed; concluded sets: [[fd_water_induction,fl_lubrication]]
+ranked (relative confidence): [0.4699321378009321-[fd_water_induction,fl_lubrication],0.5300678620787964-[fl_lubrication,fr_rotor,ft_steam_condition]]
+present symptoms: [axial_shift,drain_alarm,inlet_out_of_range,oil_temp_high,vibration_high_1x_2x]
+non-absent symptoms (status): [bearing_temp_high-borderline,oil_temp_high-present(warn),axial_shift-present(warn),low_superheat-borderline,inlet_out_of_range-present(warn),vibration_high_1x_2x-present(severe),drain_alarm-present(warn)]
+not evaluated: []
+fired deductive rules: [m_fl_cooling-fl_lubrication,m_fr_sync-fr_rotor,m_fd_drain-fd_water_induction]
+abductive candidates: [[fd_water_induction,fl_lubrication],[fl_lubrication,fr_rotor,ft_steam_condition]]
+conflicts: [[casing_drains,rotor],[casing_drains,steam_supply],[lube_system]]
+consistency-based diagnoses: [[fd_water_induction,fl_lubrication],[fl_lubrication,fr_rotor,ft_steam_condition]]
+deductive singletons rejected (reason): [[fd_water_induction]-unexplained(oil_temp_high),[fl_lubrication]-unexplained(axial_shift),[fr_rotor]-unexplained(inlet_out_of_range)]
+counterfactual on the label set:
+  evidence E(label set) = 4.4073; E(first concluded set) = 3.9073 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fd_water_induction,fl_lubrication]]
+cause class: subset_minimality
+
+=== lk_0200 (group2) test C, regime part_load, noise sigma 0
+label (expected fault set): [fb_bearing,fl_lubrication,fo_overspeed]
+injected mechanisms: [m_fb_damage,m_fl_flow,m_fo_speed]
+missing variables: []
+status: diagnosed; concluded sets: [[fb_bearing,fo_overspeed],[fl_lubrication,fo_overspeed]]
+ranked (relative confidence): [0.2777777777469136-[fb_bearing,fo_overspeed],0.2777777777469136-[fl_lubrication,fo_overspeed],0.22222222219753085-[fb_bearing,fg_governor],0.22222222219753085-[fg_governor,fl_lubrication]]
+present symptoms: [hf_accel_high,oil_temp_rise_high,overspeed]
+non-absent symptoms (status): [oil_temp_rise_high-present(warn),hf_accel_high-present(severe),overspeed-present(severe)]
+not evaluated: [speed_offset-speed_above(3150.0)]
+fired deductive rules: [m_fb_damage-fb_bearing,m_fl_flow-fl_lubrication,m_fo_speed-fo_overspeed]
+abductive candidates: [[fb_bearing,fg_governor],[fb_bearing,fo_overspeed],[fg_governor,fl_lubrication],[fl_lubrication,fo_overspeed]]
+conflicts: [[governor,overspeed_protection],[journal_bearing,lube_system]]
+consistency-based diagnoses: [[fb_bearing,fg_governor],[fb_bearing,fo_overspeed],[fg_governor,fl_lubrication],[fl_lubrication,fo_overspeed]]
+deductive singletons rejected (reason): [[fb_bearing]-unexplained(overspeed),[fl_lubrication]-unexplained(overspeed),[fo_overspeed]-unexplained(hf_accel_high)]
+counterfactual on the label set:
+  evidence E(label set) = 3.0000; E(first concluded set) = 2.5000 (eq. 30, before normalisation)
+  covers every present symptom: yes; uncovered: []
+  refuted label faults: []; set-exclusion failures: []
+  label faults without a complete present mechanism: []
+  accepted proper subsets (remove the label set by minimality): [[fb_bearing,fo_overspeed],[fl_lubrication,fo_overspeed]]
+cause class: subset_minimality
+
