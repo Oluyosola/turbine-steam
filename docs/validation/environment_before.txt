@@ -1,0 +1,5 @@
+baseline environment (recorded 2026-12-14T21:07Z)
+commit_before_phase: 8cce2d3d5ff13cae87f40871f58c63a9bee780dc
+prolog: SWI-Prolog version 10.1.5 for arm64-darwin
+os: macOS 15.1 (Darwin 24.1.0, arm64)
+tests: % All 241 (+548 sub-tests) tests passed in 0.482 seconds (0.452 cpu)
