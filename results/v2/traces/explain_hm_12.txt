@@ -1,0 +1,77 @@
+Explanation for case hm_12 (stated regime: part_load)
+
+1. Observations (25): P_in = 60 bar(a), T_in = 480 degC, P_1 = 25.2 bar(a), P_ex = 8 kPa(a), T_ex = 41.5 degC, m_s = 14.4 kg/s, N_r = 3000 rpm, P_o = 1.5 bar(g), T_b = 85 degC, T_l,in = 45 degC, T_l,out = 60 degC, dP_v = 24.5 bar, x_v = 22.878 %, e_g = 0 %, sigma_N = 1 rpm, V_rms = 1.8 mm/s, V_rms,2 = 1.8 mm/s, a_rms = 4 m/s^2, f_v = 1 order, eta_t = 0.84 -, dT_case = 10 K, z_ax = 0.05 mm, P_gl = 20 kPa(g), w_oil = 150 ppm, P_sh = 14.567 MW.
+2. All core variables are observed.
+3. Sensor check: no frozen, impossible, disagreeing or residual-inconsistent sensor.
+4. Indicator pressure_ratio = 750 (eq. 1).
+5. Indicator h_in = 3375 (eq. steam_table).
+6. Indicator s_in = 6.818 (eq. steam_table).
+7. Indicator h_ex_s = 2133 (eq. 45).
+8. Indicator isentropic_drop = 1242 (eq. 3).
+9. Indicator enthalpy_drop = 1043 (eq. 7).
+10. Indicator internal_power = 15.02 (eq. 2).
+11. Indicator omega = 314.2 (eq. 5).
+12. Indicator torque = 4.637e+04 (eq. 6).
+13. Indicator superheat = 204.4 (eq. 46).
+14. Indicator load_fraction = 0.6 (eq. 44).
+15. Indicator valve_fraction = 0.2288 (eq. 14).
+16. Indicator expected_valve_flow = 0.6 (eq. 13).
+17. Indicator valve_flow_residual = -2.593e-05 (eq. 15).
+18. Indicator speed_error = 0 (eq. 18).
+19. Indicator bearing_temp_dev = 0 (eq. 19).
+20. Indicator oil_pressure_dev = 0 (eq. 20).
+21. Indicator vibration_ratio = 0.7826 (eq. 21).
+22. Indicator oil_temp_rise = 15 (eq. 22).
+23. Indicator oil_pressure_abs_dev = 0 (eq. 26).
+24. Indicator efficiency_drop = 0 (eq. 49).
+25. Indicator stage_pressure_residual = 0 (eq. 48).
+26. Indicator power_residual = -2.16e-05 (eq. 47).
+27. Indicator vib_disagreement = 0 (eq. 50).
+28. Symptom valve_flow_residual_high: absent; valve_flow_residual compared with the normal limit 0.05 [source: assumption].
+29. Symptom speed_hunting: absent; sigma_n compared with the normal limit 3 [source: assumption].
+30. Symptom speed_offset: absent; speed_error compared with the normal limit 0.005 [source: assumption].
+31. Symptom bearing_temp_high: absent; t_b compared with the normal limit 95 [source: assumption].
+32. Symptom oil_pressure_low: absent; p_o compared with the normal limit 1.3 [source: assumption].
+33. Symptom oil_temp_high: absent; t_l_in compared with the normal limit 50 [source: assumption].
+34. Symptom oil_temp_rise_high: absent; oil_temp_rise compared with the normal limit 20 [source: assumption].
+35. Symptom hf_accel_high: absent; a_rms compared with the normal limit 10 [source: assumption].
+36. Symptom water_in_oil_high: PRESENT (warn); w_oil compared with the warn limit 100.0 [source: assumption].
+37. Symptom gland_pressure_abnormal: absent; p_gl compared with the normal limit 30 [source: assumption].
+38. Symptom exhaust_pressure_high: absent; p_ex compared with the normal limit 10 [source: assumption].
+39. Symptom exhaust_temp_high: absent; t_ex compared with the normal limit 46 [source: assumption].
+40. Symptom efficiency_drop: absent; efficiency_drop compared with the normal limit 0.01 [source: assumption].
+41. Symptom stage_pressure_residual_high: absent; stage_pressure_residual compared with the normal limit 0.02 [source: assumption].
+42. Symptom stage_pressure_residual_low: absent; stage_pressure_residual compared with the normal limit -0.02 [source: assumption].
+43. Symptom axial_shift: absent; z_ax compared with the normal limit 0.25 [source: assumption].
+44. Symptom low_superheat: absent; superheat compared with the normal limit 180 [source: assumption].
+45. Symptom casing_dt_high: absent; dt_case compared with the normal limit 25 [source: assumption].
+46. Symptom overspeed: absent; n_r compared with the normal limit 3015 [source: api_612].
+47. Symptom sensor_disagreement: absent; vib_disagreement compared with the normal limit 0.15 [source: assumption].
+48. Symptom power_residual_high: absent; power_residual compared with the normal limit 0.04 [source: assumption].
+49. Symptom inlet_out_of_range: absent; p_in compared with the normal limit 63 [source: assumption].
+50. Symptom vibration_high_1x_2x: absent; v_rms compared with the normal limit 2.3 [source: iso_20816_3].
+51. Symptom subsync_whirl: absent; v_rms compared with the normal limit 2.3 [source: iso_20816_3].
+52. Symptom drain_alarm: absent; from flag drain_alarm.
+53. Symptom frozen: absent; from flag frozen_vars.
+54. Symptom trip_not_effective: absent; from flag trip_cmd.
+55. Symptom impossible_value: absent; against the physical ranges.
+56. Exception to default d1, established by scaled_reference(part_load).
+57. Default d2 holds: Vibration above the alarm limit indicates a mechanical symptom.
+58. Default d3 holds: High exhaust pressure indicates a condenser fault.
+59. Default d5 holds: A sensor reading is trusted.
+60. Rule m_fs_water fired: fs_seal (Seal / gland fault), supported by [symptom(water_in_oil_high,present(warn))].
+61. Abduction: minimal fault sets that explain every present symptom without contradicting a normal one: [[fs_seal]].
+62. Consistency check: conflict sets [[gland_seal,lube_system]]; rejected candidates [].
+63. Relative confidence (a heuristic evidence score, not a probability): [fs_seal]: 1.000.
+64. Observation coverage kappa = 1.000 (minimum 0.8 for a normal conclusion; suspect sensors excluded: []).
+65. Conclusion: diagnosed [[fs_seal]].
+66. The plan follows from: [fs_seal-[rule(m_fs_water),abduction,consistency]].
+
+Corrective-maintenance plan
+  pi_1 [p3_planned] a_fs_check (fs_seal, inspect): Check the gland-steam header regulator and gland exhauster; test the oil for water
+      prerequisites: [permit_to_work]
+      verify: [verify(w_oil,le(100))]
+  pi_2 [p3_planned] a_fs_correct (fs_seal, correct): Adjust or repair the gland-steam regulator; purify the oil; renew gland seals at the next outage
+      prerequisites: [permit_to_work,loto(gland_steam)]
+      verify: [verify(w_oil,le(100))]
+Decision support only. Execute under the site's authorised procedures, permits and OEM instructions.

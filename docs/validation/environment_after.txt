@@ -1,0 +1,5 @@
+environment at the end of the technical-validation phase (recorded 2026-12-14T21:35Z)
+commit_before_final_commit: fa4ae0fc56935160223dac2673c3e808068815a5
+prolog: SWI-Prolog version 10.1.5 for arm64-darwin
+os: macOS 15.1 (Darwin 24.1.0, arm64)
+tests: % All 261 (+608 sub-tests) tests passed in 0.573 seconds (0.545 cpu)
