@@ -64,7 +64,7 @@ Files in each results directory:
 | `outcome_types_c5.csv`, `ambiguity_by_config.csv`, `ambiguity_by_test.csv` (v2 only) | Outcome type of every case under C5, and the ambiguity-aware metrics with their denominators |
 | `comparison_with_historical.csv` (v2 and repro only) | Result of `compare_results/2` |
 
-Expected headline (C5 on the locked set, from `results/ablation.csv`): exact match 0.927 (union credit; strict ambiguity-aware exact match 0.923, `results/v2/ambiguity_by_config.csv`), macro-F1 0.959, coverage 0.987, no false alarm on the 30 normal cases, ER = PV = 1. Rerunning gives the same numbers, because the cases are fixed and the system is deterministic. Only CPU times vary.
+Expected headline (C5 on the locked set): strict exact match 0.923 (primary metric) and union-credit exact match 0.927 (historical metric, `results/ablation.csv`); all configurations in `results/v2/headline_metrics.csv` (made by `experiments/headline_table.pl`), macro-F1 0.959, coverage 0.987, no false alarm on the 30 normal cases, ER = PV = 1. Rerunning gives the same numbers, because the cases are fixed and the system is deterministic. Only CPU times vary.
 
 Conventions: an undefined per-class ratio (0/0) is written as 0, and an undefined summary rate as `na`. Macro-F1 averages over the classes that occur in the labels or predictions of the subset. `insufficient_evidence` and `inconsistent_observations` count as unanswered.
 

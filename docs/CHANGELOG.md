@@ -25,3 +25,16 @@ No diagnostic rule, threshold, evidence weight, inference behaviour or locked-se
 | 2026-12-14 | `USER_GUIDE.md` (one example per class), `README.md` (results layout, protected commands, test count, file lists), `VERSION` (editor, dictionary version), PlDoc headers for the internal helpers cited in the documents (comments only), `docs/gen_docs.pl` (more files; `PREDICATES.md` 188 predicates), handover and gap analysis updated, scratchpad warnings removed from the handover | Task 6: documentation and reproducibility | No | `experiments/check_doc_claims.pl`: 549 claims, 0 unresolved |
 | 2026-12-14 | `experiments/check_doc_claims.pl` | Verify that every predicate, file and test named in the formal documents exists | No | Found and fixed `noise/4` → `noise/5` and `add_noise/4` → `add_noise/5` |
 | 2026-12-14 | `docs/TECHNICAL_VALIDATION_REPORT.md`; `docs/validation/snapshot_after.txt`, `environment_after.txt`; `results/validation/behaviour_after.csv`; `results/v2/` rerun with `overwrite(true)` to add the demonstration-case traces | Close the phase: record the after state | No | Snapshot identical to the baseline (locked checksum, 368 historical files, behaviour on 420 cases × 7 configurations); `results/v2/` identical to the previous v2 in every non-timing field |
+
+## Phase 1 closure (2026-12-14)
+
+Approved decisions implemented as documentation only. No diagnostic rule, threshold, evidence weight, inference behaviour, generator code, data file or historical result was changed.
+
+| Date | Change | Reason | Affects scores? | Rerun / evidence |
+|---|---|---|---|---|
+| 2026-12-14 | `ENGINEERING_DICTIONARY.md` v0.4.2: 8.17 extended (approved noise-model deviation: formulation, units, rationale, interpretation of σ as a synthetic perturbation); 8.12 corrected; new 8.20 (F_D generator discrepancy) and 8.21 (logical sufficiency vs diagnostic completeness) | Decisions 1, 2 and 4 | No | — |
+| 2026-12-14 | New `docs/SPEC_DEVIATION_REGISTER.md` (18 entries); pointer added to `SPEC.md` | Decision 7: one register of all deviations from and interpretations of the SPEC | No | — |
+| 2026-12-14 | `experiments/headline_table.pl` → `results/v2/headline_metrics.csv`, `.tex` (read from `results/v2/ablation.csv`, no rerun); `docs/METRICS_AUDIT.md` §7 | Decision 3: strict exact match primary, union credit secondary, for every configuration; per-class accuracy limitation | No | — |
+| 2026-12-14 | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7; `docs/NOISE_MODEL_REVIEW.md` decision paragraph; README headline; `docs/executive_summary.md` (strict exact match primary; 300 words); handover, gap analysis and research traceability updated; `docs/TECHNICAL_VALIDATION_REPORT.md` §8 | Decisions 1–4 and 7 | No | — |
+| 2026-12-14 | Removed the empty folder `docs/archive` | Decision 5, after confirming it was empty (including hidden entries), untracked, absent from history and not ignored | No | — |
+| 2026-12-14 | `docs/validation/snapshot_phase1_closure.txt`, `environment_phase1_closure.txt`; `results/validation/behaviour_phase1_closure.csv` | Repeat the preservation checks | No | Identical to the baseline |

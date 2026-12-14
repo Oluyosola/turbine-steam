@@ -2,6 +2,8 @@
 
 Version 0.4 · 2026-12-04 · Build contract for the coding agent (Claude in Trae). Read this file **and** `ENGINEERING_DICTIONARY.md` before writing any code. The dictionary is the single source for fault classes, variables, thresholds, equations and fault signatures. If the code and the dictionary disagree, the dictionary wins. Change it first, then the code.
 
+**Deviations and interpretations:** every point where the implementation departs from or interprets this specification is listed in `docs/SPEC_DEVIATION_REGISTER.md` (from Phase 1 closure, 2026-12-14). Approved deviations include the tolerance-scaled noise model (D-01) and strict exact match as the primary accuracy metric (D-13).
+
 **Changes from 0.3** (build): the interpretations the implementation needed are fixed in dictionary §8 (extra statuses `transient` and `expected`, d5 versus the safety rule, the suspect channel, `default_exception/3`, result statuses, eq. 51, the consistency and single-fault semantics, planner priorities, and generator effect sizes and case designs). `signatures.pl` (the §6 tables) and `main.pl` load order are added to the layout.
 
 **Changes from 0.2** (second pre-build review; details in dictionary v0.3): flags are three-valued, `flag(Case, Name, Value)`; comparators are strict, so a limit value belongs to the less severe band; `symptom/3` is not evaluated for regime-gated symptoms (dictionary §4.8); regime references, the valve table and the core variables are now specified (dictionary §4.5–4.7), so M1 needs no invented values; the generator recomputes coupled variables (dictionary §7); Test E includes cases with low coverage, so the κ gate is exercised.

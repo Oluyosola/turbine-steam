@@ -15,7 +15,7 @@ The tables in §1–§5 are the baseline audit at commit `8cce2d3` and are kept 
 | G1 | Research report | Open (outside this phase) | — |
 | G2, G3 | Literature (70–90 sources), research-gap table | Open | — |
 | G4 | Figures | Open | — |
-| G5 | Noise model | **Reviewed; your decision pending** | `docs/NOISE_MODEL_REVIEW.md` recommends keeping the tolerance model and declaring the deviation |
+| G5 | Noise model | **Resolved (approved 2026-12-14)** | Tolerance model retained and documented as deviation D-01 (`docs/SPEC_DEVIATION_REGISTER.md`, dictionary 8.17) |
 | G6, G7 | Threshold sources; per-proposition knowledge-acquisition table | Open (depend on G2) | — |
 | G8 | Explanation-quality assessment | Open | ER remains a structural measure |
 | G9 | Independent plan validation | Open | The circularity of action match is documented (`docs/METRICS_AUDIT.md` §2) |
@@ -32,17 +32,17 @@ The tables in §1–§5 are the baseline audit at commit `8cce2d3` and are kept 
 | G22 | Expected status per test case | Open | — |
 | G23 | Editor/IDE | **Resolved** | `VERSION` |
 | G24 | Required tables | Partly resolved | Equation classification, metric definitions and ambiguity tables added |
-| G25 | Empty `docs/archive/` folder | Left in place | Untracked and not created by the project tooling; not deleted without your instruction |
+| G25 | Empty docs/archive folder | **Resolved** | Confirmed empty, untracked and absent from history; removed (approved) |
 
 New gaps found in the validation phase:
 
 | ID | Gap | Evidence | Recommended action | Priority |
 |---|---|---|---|---|
-| G26 | Dictionary 8.12 vs generator: the F_D supporting T_in effect lies in the warn band | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §5; 11 locked cases | Decide: correct the documentation (recommended) or regenerate both data sets | High |
-| G27 | Union-credit exact match overstated the deductive baseline (C1: 0.863 union credit vs 0.793 strict) | `docs/METRICS_AUDIT.md` §4 | Report both metrics; compare C1–C4 with strict exact match | High |
+| G26 | Dictionary 8.12 vs generator: the F_D supporting T_in effect lies in the warn band | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §5; 11 locked cases | **Resolved for this version (approved):** dictionary corrected (8.12, 8.20), deviation D-02; generator and data unchanged. Future data-set version: borderline-band effect (dictionary 8.20) | Low (residual) |
+| G27 | Union-credit exact match overstated the deductive baseline (C1: 0.863 union credit vs 0.793 strict) | `docs/METRICS_AUDIT.md` §4, §7 | **Resolved (approved):** strict exact match is the primary metric, union credit the secondary, both for every configuration (`results/v2/headline_metrics.csv`), deviation D-13 | — |
 | G28 | Steam tables not validated against IAPWS-IF97 reference values | `docs/EQUATION_AUDIT.md` §3.2 (internal hold-out only) | Compare the typed table values with the IAPWS-IF97 verification values or an independent implementation | Medium |
 | G29 | Eqs. 19, 20, 26 are ratios on interval scales (Celsius, gauge pressure) | `docs/EQUATION_AUDIT.md` §3.1 | Present them as display indices or as differences in the report | Medium |
-| G30 | Parsimony bias in multiple-fault diagnosis (design limitation) | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §4 | Discuss in the report; the options in §6 of that document are future work and would need a new locked set | Medium |
+| G30 | Parsimony bias in multiple-fault diagnosis (design limitation) | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §4, §7; dictionary 8.21 | Documented as logical sufficiency without diagnostic completeness (13 strict failures); engine preserved (approved). Discuss in the report; improvements are future work needing a new locked set | Medium |
 | G31 | SLD trace files are not byte-reproducible (internal variable names) | `docs/METRICS_AUDIT.md` §5 | Print traces with numbered variables (`numbervars/3`) | Low |
 
 ## 1. Gaps against framework requirements
@@ -73,7 +73,7 @@ New gaps found in the validation phase:
 | G22 | Expected outputs per test case (Appendix F) | Partial | Labels and expected actions stored; expected *status* not stored | Expected status per locked case | Derive in the appendix from labels and `meta/3` (missingness); do not edit the locked file | Low |
 | G23 | Development environment: editor/IDE (§5.1) | Partial | `VERSION` | Editor/IDE | Add a line to `VERSION` (VS Code with Claude Code) | Low |
 | G24 | Required tables (§6.2) | Partial | Exist: fault taxonomy, variable dictionary, mathematical model (dictionary); predicate and rule catalogues (`docs/`); dataset schema; case distribution (handover §7.2); confusion, metrics, ablation (`results/*.tex`) | Literature synthesis, knowledge-source traceability (G7), test matrix, explanation-quality (G8), plan validation (G9), RQ traceability (draft in `RESEARCH_TRACEABILITY.md`) | Build in the report | Medium |
-| G25 | Repository hygiene | — | Empty untracked `docs/archive/` | — | Delete or ignore | Low |
+| G25 | Repository hygiene | — | Empty untracked docs/archive (since removed) | — | Delete or ignore | Low |
 
 ## 2. Technical weaknesses
 

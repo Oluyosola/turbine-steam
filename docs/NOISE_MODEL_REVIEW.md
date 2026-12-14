@@ -92,4 +92,4 @@ Neither model has been validated against instrument specifications or plant data
 
 Additionally, report the SPEC-model development-set comparison (§4) as a robustness or stress result, so the reader can see the effect of the literal specification. Do not present either model as a sensor-accuracy model.
 
-**This recommendation needs your approval.** Until then, the tolerance model remains in use, as implemented, and no data or results have changed.
+**Decision (approved 2026-12-14):** the tolerance-scaled model is retained and documented as deviation D-01 (`docs/SPEC_DEVIATION_REGISTER.md`; dictionary 8.17). It is adopted for the reasons in §5 and §7 (comparable perturbation relative to operating tolerances, dimensional behaviour, preservation of the locked set), not because of the higher scores it gives. σ denotes a synthetic perturbation relative to operating tolerances, not a validated industrial sensor measurement-error percentage, and results at a given σ express robustness to that perturbation, not field performance. The development and locked data sets are not regenerated.

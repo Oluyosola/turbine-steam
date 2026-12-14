@@ -1,5 +1,5 @@
 project:      turbine_es (Prolog expert system for steam-turbine fault diagnosis)
-dictionary:   ENGINEERING_DICTIONARY.md v0.4.1
+dictionary:   ENGINEERING_DICTIONARY.md v0.4.2
 prolog:       SWI-Prolog version 10.1.5 for arm64-darwin
 os:           macOS 15.1 (Darwin 24.1.0), Apple silicon
 dataset:      dev 108 cases (seed 20261204), locked 300 cases (seed 91517), generator gen-1.0

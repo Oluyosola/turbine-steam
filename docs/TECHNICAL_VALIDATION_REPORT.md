@@ -114,7 +114,7 @@ Nothing was pushed to a remote repository.
 - Neither noise model is a sensor-accuracy model.
 - All results come from synthetic data generated from the same knowledge the system uses.
 
-## 6. Decisions needed from you
+## 6. Decisions needed from you (as submitted; outcomes in §8)
 
 | # | Decision | Recommendation | Consequence |
 |---|---|---|---|
@@ -122,9 +122,37 @@ Nothing was pushed to a remote repository.
 | 2 | F_D supporting T_in effect in the warn band (G26) | Correct dictionary 8.12 to describe the generator, and report it as a dataset property | The alternative (fix the range) requires regenerating both data sets |
 | 3 | Headline metric for comparing configurations (G27) | Report strict ambiguity-aware exact match alongside the historical union-credit value | Changes the reading of the ablation: C1 is 0.793, not 0.863 |
 | 4 | Multi-fault limitation (G30) | Report it as a design limitation; improvements are future work | Any change to minimality or ranking needs a new development study and a new locked set |
-| 5 | Empty untracked `docs/archive/` folder (G25) | Delete if you did not create it on purpose | None |
+| 5 | Empty untracked docs/archive (since removed) folder (G25) | Delete if you did not create it on purpose | None |
 | 6 | Pushing the repository to a remote | Your call | Nothing has been pushed |
 
 ## 7. Still open (unchanged by this phase)
 
 The research report (G1), the literature review to 70–90 sources and the research-gap table (G2, G3), the figures (G4), threshold sourcing and the knowledge-acquisition table (G6, G7), explanation-quality and plan-validity assessments (G8, G9), engineering validation (G10), the requirements specification, FOL formulation and Prolog-feature write-up (G16–G18), and the expected status per test case (G22). See `docs/IMPLEMENTATION_GAP_ANALYSIS.md`.
+
+## 8. Phase 1 closure (2026-12-14)
+
+### 8.1 Decisions and how they were implemented
+
+| # | Decision (approved) | Implementation | Where |
+|---|---|---|---|
+| 1 | Retain the tolerance-scaled noise model, documented as a deviation from SPEC 5.2; σ is a synthetic perturbation relative to operating tolerances, not a sensor-error percentage; no data regeneration | Formulation, units, rationale (not based on diagnostic accuracy), comparison with the SPEC model, development-set evidence, limitations and interpretation recorded | Dictionary 8.17; `docs/NOISE_MODEL_REVIEW.md` (decision paragraph); `docs/SPEC_DEVIATION_REGISTER.md` D-01 |
+| 2 | Correct the dictionary for the F_D supporting effect, as a discrepancy found after generation; no change to generator, data or results | 8.12 corrected; 8.20 records the 11 affected cases, the 5 F_T alternatives, the effect on metrics (none on correctness or ambiguity metrics; lower confidence values in 5 cases), dataset validity and the correction for a future version | Dictionary 8.12, 8.20; register D-02 |
+| 3 | Strict exact match primary, union-credit secondary, both for every configuration, with the other approved metrics; explain the limits of per-class accuracy | Headline table generated from `results/v2/ablation.csv` without rerunning; reporting conventions and class-imbalance note | `experiments/headline_table.pl`; `results/v2/headline_metrics.csv`, `.tex`; `docs/METRICS_AUDIT.md` §7; register D-13; README; `docs/executive_summary.md` |
+| 4 | Preserve the engine; document the 13 strict multi-fault failures; distinguish logical sufficiency from diagnostic completeness; no optimisation on locked failures | Section on the 13 strict failures and on sufficiency vs completeness; dictionary entry | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7; dictionary 8.21 |
+| 5 | Delete the archive folder only if empty, without hidden or tracked files | Checked: 0 entries including hidden ones, 0 tracked files, absent from git history, not ignored; removed with `rmdir` | — |
+| 6 | Do not push | Nothing pushed | — |
+
+### 8.2 Closure checks (repeated after all closure changes)
+
+| Check | Result |
+|---|---|
+| Test suite | 261 tests + 608 sub-tests, all pass |
+| Documentation claims (`experiments/check_doc_claims.pl`) | 649 claims, 0 unresolved |
+| Locked dataset SHA-256 | `fb352ef7639dd5b18fa539e9a88329c08a0ada13a9e340a86eda1c9eb7ae9082`, unchanged |
+| Historical results (368 files) | Byte-identical to the baseline |
+| Diagnostic behaviour, 420 original cases × C1–C7 | Identical fingerprints to the baseline (`docs/validation/snapshot_phase1_closure.txt`) |
+| Data-set regeneration (`generate_to/2` into a scratch directory) | Development and locked sets byte-identical to the committed files |
+| Historical reproduction (`results/repro_20261214/` vs `results/`) | 36 CSVs identical in every non-timing field |
+| Changes in `src/` during Phase 1 | Comments only |
+
+Phase 1 is closed with these checks. Phase 2 and the academic report have not been started. The repository is ready for independent technical audit; nothing has been pushed.

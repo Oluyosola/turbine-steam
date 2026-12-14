@@ -92,3 +92,33 @@ These are recommendations, not changes. Any of them changes the reasoning semant
 - **Evidence-aware parsimony.** Rank by evidence before size when a larger set has strictly higher evidence and every fault in it has a complete primary mechanism.
 - **Cost-based or probabilistic abduction** (e.g. weighted abduction or a Bayesian network) instead of subset-minimality, which would need calibrated priors (framework eqs. 32–33).
 - **Knowledge-base review** of the supporting links in §4, so that supporting causation is reserved for genuinely secondary effects.
+
+## 7. The 13 strict failures: logical sufficiency versus diagnostic completeness (Phase 1 closure, 2026-12-14)
+
+Under the approved primary metric (strict exact match, `docs/METRICS_AUDIT.md` §7), Test C has **13 failures** among its 30 cases (strict exact match 0.567): the 12 union-credit failures of group 1 and `lk_0200` of group 2.
+
+| Case | Label | Concluded | Outcome type | Kind |
+|---|---|---|---|---|
+| lk_0176 | {FG, FV} | {FV} | single | Crossing pair |
+| lk_0177 | {FE, FV} | {FE} | single | Crossing pair |
+| lk_0178 | {FD, FT} | {FD} | single | Crossing pair |
+| lk_0179 | {FB, FL} | {FL} | single | Crossing pair |
+| lk_0180 | {FG, FV} | {FV} | single | Crossing pair |
+| lk_0181 | {FE, FV} | {FE} | single | Crossing pair |
+| lk_0182 | {FD, FT} | {FD} | single | Crossing pair |
+| lk_0189 | {FD, FR} | {FD} | single | Random pair |
+| lk_0194 | {FE, FV} | {FE} | single | Random pair |
+| lk_0197 | {FD, FR} | {FD} | single | Random pair |
+| lk_0203 | {FG, FT, FV} | {FT, FV} | unambiguous_multi | Triple |
+| lk_0204 | {FD, FL, FR} | {FD, FL} | unambiguous_multi | Triple |
+| lk_0200 | {FB, FL, FO} | {FB, FO} or {FL, FO} (tie) | alt_multi | Triple |
+
+**Logical sufficiency.** Every concluded set above is a valid abductive explanation in the sense of dictionary §5.7 and §6.3 rule 4: together with the knowledge base it entails every present symptom (KB ∪ H ⊨ Obs⁺), it contradicts no observation (no fault is refuted, set exclusion holds), and it is subset-minimal. The system's answers are therefore *logically correct* with respect to its own specification of an explanation.
+
+**Diagnostic completeness.** None of them is *complete*: each omits at least one fault that was injected and whose primary mechanism is fully present in the observations (§3). Subset-minimality is a parsimony criterion. It prefers the smallest sufficient set, and it removes a true fault whenever another fault in the set lists that fault's primary symptom as a supporting symptom (§4). Sufficiency guarantees that the conclusion explains the data; it does not guarantee that the conclusion contains every fault present.
+
+**Consequence for interpreting the results.** The multiple-fault results measure how often the parsimonious explanation coincides with the full fault set. They do not indicate a logical error in the reasoning. A failure here means "a sufficient explanation with fewer faults exists", which is the behaviour subset-minimal abduction is defined to have. This is recorded in dictionary 8.21 as a limitation of parsimonious covering as specified.
+
+**Engine and data unchanged.** As approved, the diagnostic engine is preserved. No rule, threshold, weight or ranking was adjusted with these locked cases, and the options in §6 remain future work that would require a new development-set study and a new locked set.
+
+Relation to the F_D discrepancy (dictionary 8.20): `lk_0189`, `lk_0197` and `lk_0204` are among the 11 cases in which the F_D supporting T_in effect makes `inlet_out_of_range` present. In these cases it adds the lower-ranked F_T alternative; the failure itself comes from F_R being absorbed by F_D through `vibration_high_1x_2x`.
