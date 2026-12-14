@@ -3,6 +3,8 @@
             case_plan/2,
             gen_case/5,
             gen_variant/4,
+            gen_variant/5,
+            generate_to/2,
             generator_version/1
           ]).
 
@@ -122,6 +124,19 @@ generate_set(Set) :-
     ->  throw(error(permission_error(overwrite, locked_set, File), _))
     ;   true
     ),
+    write_set(Set, File).
+
+%! generate_to(+Set, +File) is det.
+%  Generates Set into File, which must not be one of the data files. Used to
+%  check that the generator still reproduces a committed set byte for byte.
+generate_to(Set, File) :-
+    absolute_file_name(File, Abs),
+    (   ( set_file(_, F0), absolute_file_name(F0, Abs0), Abs0 == Abs )
+    ->  throw(error(permission_error(write, data_file, File), _))
+    ;   write_set(Set, File)
+    ).
+
+write_set(Set, File) :-
     set_seed(Set, Seed),
     set_prefix(Set, Prefix),
     case_plan(Set, Plan),
@@ -152,16 +167,25 @@ gen_case(Id, Spec, Seed, I, Facts) :-
     gen_structure(Spec, S1, Plant),
     Plant = plant(_, _, _, _, _, _, _),
     sigma_for(Spec, S1, Sigma),
-    build(Id, Spec, Plant, Sigma, S1, S2, Seed, Facts).
+    build(Id, Spec, Plant, Sigma, S1, S2, Seed, tolerance, Facts).
 
-%! gen_variant(+Id, +Spec-Index, +Seed, +Sigma) is det.
+%! gen_variant(+Id, +SpecIndex, +Seed, +Sigma) is det.
 %  As gen_case/5 with the noise level forced to Sigma; asserts the facts in
-%  case_db (used by the sensitivity study). Id names the variant.
-gen_variant(Id, Spec-I, Seed, Sigma) :-
+%  case_db (used by the sensitivity study). Id names the variant; SpecIndex is
+%  Spec-Index. Uses the tolerance-scaled noise of dictionary 8.17.
+gen_variant(Id, SpecIndex, Seed, Sigma) :-
+    gen_variant(Id, SpecIndex, Seed, Sigma, tolerance).
+
+%! gen_variant(+Id, +SpecIndex, +Seed, +Sigma, +NoiseModel) is det.
+%  As gen_variant/4 with an explicit noise model: tolerance (dictionary 8.17)
+%  or spec_reference (SPEC 5.2: standard deviation Sigma % of the reference
+%  value). Used only by the noise-model review (docs/NOISE_MODEL_REVIEW.md);
+%  the data files are generated with the tolerance model.
+gen_variant(Id, Spec-I, Seed, Sigma, Model) :-
     S1 is Seed * 10000 + I,
     S2 is Seed * 10000 + 5000 + I,
     gen_structure(Spec, S1, Plant),
-    build(Id, Spec, Plant, Sigma, S1, S2, Seed, Facts),
+    build(Id, Spec, Plant, Sigma, S1, S2, Seed, Model, Facts),
     forall(member(F, Facts), assertz(case_db:F)).
 
 sigma_for(spec(T, _), S1, Sigma) :-
@@ -327,7 +351,7 @@ mech_vars(m_fo_trip,     [trip_cmd, x_v]).
 
 %  ------------------------------------------------------------ build
 
-build(Id, spec(T, Kind), plant(R, Fs, Ms, Tags, Miss, Brk, Hide), Sigma, S1, S2, Seed, Facts) :-
+build(Id, spec(T, Kind), plant(R, Fs, Ms, Tags, Miss, Brk, Hide), Sigma, S1, S2, Seed, Model, Facts) :-
     S is S1 + 1234,
     set_random(seed(S)),
     operating_point(R, Kind, St00),
@@ -337,7 +361,7 @@ build(Id, spec(T, Kind), plant(R, Fs, Ms, Tags, Miss, Brk, Hide), Sigma, S1, S2,
     foldl(supporting, Fs, St1, St2),
     couple(R, St2, St3),
     set_random(seed(S2)),
-    noise(Sigma, Nominal, St3, St4),
+    noise(Model, Sigma, Nominal, St3, St4),
     set_random(seed(S)),
     random(_),
     apply_break(R, Brk, St4, St5),
@@ -577,20 +601,27 @@ shaft_power(R, Obs, M, L, P) :-
 
 %  ------------------------------------------------------------ noise, breaks, missingness
 
-%  noise(+SigmaPct, +Nominal, +St0, -St): Box-Muller Gaussian noise on every
-%  observed variable, standard deviation (SigmaPct / 100) x 10 x H_V, where H_V
-%  is the half-width of the variable's normal band (dictionary 8.17).
-noise(Sigma, Nominal, st(Obs0, F, P), st(Obs, F, P)) :-
+%  noise(+Model, +SigmaPct, +Nominal, +St0, -St): Box-Muller Gaussian noise on
+%  every observed variable. Model tolerance (dictionary 8.17, the data files):
+%  standard deviation (SigmaPct / 100) x 10 x H_V, H_V the half-width of the
+%  variable's normal band. Model spec_reference (SPEC 5.2, review only):
+%  standard deviation (SigmaPct / 100) x abs(Ref), Ref the nominal value.
+noise(Model, Sigma, Nominal, st(Obs0, F, P), st(Obs, F, P)) :-
     (   Sigma =:= 0
     ->  Obs = Obs0
-    ;   maplist(add_noise(Sigma, Nominal), Obs0, Obs)
+    ;   maplist(add_noise(Model, Sigma, Nominal), Obs0, Obs)
     ).
 
-add_noise(Sigma, Nominal, V=X0, V=X) :-
+add_noise(Model, Sigma, Nominal, V=X0, V=X) :-
     (   memberchk(V=Ref, Nominal) -> true ; Ref = X0 ),
     half_band(V, Ref, H),
     gauss(Z),
-    X1 is X0 + Z * 10 * H * Sigma / 100,
+    (   Model == tolerance
+    ->  X1 is X0 + Z * 10 * H * Sigma / 100        % unchanged expression (bit-identical data)
+    ;   Model == spec_reference
+    ->  X1 is X0 + Z * abs(Ref) * Sigma / 100
+    ;   domain_error(noise_model, Model)
+    ),
     (   memberchk(V, [v_rms, v_rms_2, a_rms, w_oil, sigma_n, m_s, p_sh, f_v]) -> X is max(0.0, X1) ; X = X1 ).
 
 gauss(Z) :-
