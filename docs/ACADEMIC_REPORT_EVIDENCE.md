@@ -68,6 +68,7 @@ Notes for the report:
 - Eqs. 19, 20 and 26 are ratios on interval scales (Celsius, gauge pressure) and are display-only (G29) [V].
 - Eq. 28 is implemented but never called [V].
 - Eqs. 32–33 (Bayesian) are report-only, by design [V].
+- **Counting conventions (AUD-17).** The totals depend on convention. The independent audit counts 42 *separately classified* implemented entries: eqs. 4 and 6 express one relation, counted once through an equivalent implementation. The project reports 43. The audit verified the 46 and 32 under the stated conventions and notes that other equivalence conventions give different totals (audit §6, p. 6). The report should publish the conventions next to every count [V].
 - **Phase 1.1 domain conditions:** eq. 1 is defined for P_ex > 0 (dictionary 8.22); eq. 45 is used only for 0 ≤ x_s ≤ 1 (dictionary 8.23). Steam-table values are unchanged and not independently validated against IAPWS-IF97 (G28) [O].
 
 ## 6. Knowledge representation
@@ -86,7 +87,7 @@ Notes for the report:
 - **Abductive:** subset-minimal fault sets H, with |H| ≤ 3, that cover every present symptom, contain no refuted fault and pass set-level exclusion (`abduction.pl`; dictionary §5.7, 6.3 rule 4) [V].
 - **Consistency-based:** weak "ok" model. Each present symptom s gives the conflict {component(f) | causes(f, s)}. Diagnoses are the hitting sets of the minimal conflicts, filtered by refutation and set exclusion. Candidates from other modes that leave a symptom unexplained, contain a refuted fault or fail exclusion are rejected (`consistency.pl`; dictionary 8.8) [V].
 
-**Relation between the abductive and consistency modes [I, for the report].** Each fault is one component (component-per-fault model), and the conflict of a present symptom is exactly the set of faults that cause it. A set H covers every present symptom if and only if it hits every conflict. Both modes then filter with the same fault model, refutation and set exclusion, and keep the subset-minimal sets. So under the default multi-fault configuration the two modes generate **the same candidate sets** (recorded in register D-11). They are not two independent sources of evidence.
+**Relation between the abductive and consistency modes [I, for the report].** Each fault is one component (component-per-fault model), and the conflict of a present symptom is exactly the set of faults that cause it. A set H covers every present symptom if and only if it hits every conflict. Both modes then filter with the same fault model, refutation and set exclusion, and keep the subset-minimal sets. So under the default multi-fault configuration the two modes generate **the same candidate sets** (recorded in register D-11). They are not two independent sources of evidence. This is verified empirically: the candidate sets are identical in 300 of 300 locked cases with multi-fault on, and differ in 61 of 300 with multi-fault off. These are the independent audit's figures (AUD-02, audit §5 and App. C), reproduced read-only on the Phase 1.1 code on 2026-12-15.
 
 Their operational roles differ:
 - abduction *generates* explanations from the causal model;
@@ -107,6 +108,7 @@ Phase 1.1 added the consistency diagnoses to the trace, so a consistency-only de
 - Eq. 51 is defined from the normal edge and the warn limit; E(H) is set-based; borderline evidence is capped at the supporting weight; default weights are 1.0 primary and 0.5 supporting (dictionary 8.7, 8.18) [A/V].
 - **Relative confidence C(H) = E(H)/ΣE is a heuristic evidence score normalised over the candidates of one case. It is not a calibrated probability.** No calibration was done (G19) [V]. The explanation text says "not a probability".
 - Evidence ranks candidates and never creates or removes one; this is tested (`tests/test_evidence.pl:evidence_never_creates`) [V].
+- **Ranking precedence (AUD-13).** Candidates are ordered by safety class, then set size, then relative confidence. A lower-ranked candidate can therefore carry a *higher* confidence value. In four locked cases the lower-ranked F_T alternative scored higher than the concluded set: `lk_0189` 0.5772 vs 0.4228, `lk_0197` 0.5455 vs 0.4545, `lk_0204` 0.5301 vs 0.4699, `lk_0251` 0.5544 vs 0.4456. In `lk_0124` they were equal at 0.5000 (audit §7, p. 8). The report must not read the confidence value as the reason for the conclusion [V].
 - **Ablation C4 → C5:**
   - strict exact match 0.7267 → 0.9233;
   - ambiguity rate 0.2067 → 0.0033;
@@ -117,7 +119,7 @@ Phase 1.1 added the consistency diagnoses to the trace, so a consistency-only de
 - A machine-readable trace of `step/2` terms is built in `engine:build_trace/2`; plain English is produced by `explain.pl` [V].
 - Completeness check: every concluded fault must be derived by a fired rule, an abductive candidate or (since Phase 1.1) a consistency-based diagnosis, and there must be a conclusion step and a plan step (`explain:explanation_complete/1`). It is tested for every mode combination (`tests/test_explain.pl`, `explain_provenance`) [V].
 - ER = 1.000 for C1–C6 (`results/v3/ablation.csv`) [V]. ER is **structural** completeness, not a quality assessment (G8) [O].
-- **SLD tracer:** `trace_sld.pl` is a **restricted educational tracer**. It interprets clauses of five modules, records the selected goal, clause, unifier and resolvent, and calls other goals (including `findall/3`) directly. It is not a complete formal proof engine. Its solutions agree with direct execution on the tested goals (`tests/test_cuts.pl:solve_traced`) [V].
+- **SLD tracer:** `trace_sld.pl` is a **restricted educational tracer**. It interprets clauses of five modules, records the selected goal, clause, unifier and resolvent, and calls other goals (including `findall/3`) directly. It is not a complete formal proof engine. As the independent audit notes (AUD-11, audit §5): the recorded unifier lists argument differences, so it can miss variable-sharing relationships in the most general unifier; the recorded resolvent is the local clause body, so it omits the outstanding goals of the full resolvent; and execution beyond the depth limit is delegated to native Prolog. Its solutions agree with direct execution on the tested goals (`tests/test_cuts.pl:solve_traced`) [V].
 - The text traces `results/traces/sld_hm_05.txt` and `sld_hm_07.txt` contain memory-dependent Prolog variable names, so they are not byte-reproducible (AUD-18, G31) [V].
 
 ## 11. Corrective maintenance planning

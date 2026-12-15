@@ -496,7 +496,7 @@ Median of 50 runs per case, Apple-silicon laptop: C5 median 0.945 ms, max 1.350 
 
 ### 8.6 Development-set record
 
-`results/dev/` holds the same metrics on the 108 dev cases (C5: exact match 0.889, macro-F1 0.945). Three design changes were made on the dev set before locking and are documented with their evidence: tolerance-scaled noise (8.17), borderline evidence cap (8.18), safety ranking on primary symptoms only (8.19). The noise change departs from SPEC 5.2 and **has not yet been confirmed by the student**.
+`results/dev/` holds the same metrics on the 108 dev cases (C5: exact match 0.889, macro-F1 0.945). Three design changes were made on the dev set before locking and are documented with their evidence: tolerance-scaled noise (8.17), borderline evidence cap (8.18), safety ranking on primary symptoms only (8.19). The noise change departs from SPEC 5.2. *Superseded (audit AUD-19):* this sentence originally said the change had not yet been confirmed; it was **approved on 2026-12-14** and is recorded as deviation D-01 in `docs/SPEC_DEVIATION_REGISTER.md`.
 
 ---
 

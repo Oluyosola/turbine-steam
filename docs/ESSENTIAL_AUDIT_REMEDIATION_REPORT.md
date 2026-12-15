@@ -9,13 +9,13 @@ This phase corrected five software defects found by the independent Codex audit 
 
 | Required input | Available? | Note |
 |---|---|---|
-| Independent Codex audit (with appendices) | **No** | Not in the repository and not supplied in this session. The five defects were reproduced from the descriptions in the Phase 1.1 brief. The finding IDs and topics in §6 come from the brief, not from the audit text |
+| Independent Codex audit (with appendices) | **Yes, from 2026-12-15** (PDF attachment, 61 pp.; not yet in the repository) | The five defects were first reproduced from the brief's descriptions. They were then rechecked against the audit's own counterexamples (§6) |
 | Original MSc project framework (*MSc KRR Mini-Project 15 Framework*) | **No** (not in the repository) | Its content is known only through the section-level citations in `docs/IMPLEMENTATION_HANDOVER.md`, `docs/RESEARCH_TRACEABILITY.md` and `docs/IMPLEMENTATION_GAP_ANALYSIS.md` |
 | `SPEC.md`, `ENGINEERING_DICTIONARY.md` | Yes | Dictionary now v0.4.3 |
 | `docs/TECHNICAL_VALIDATION_REPORT.md`, `docs/SPEC_DEVIATION_REGISTER.md`, `docs/IMPLEMENTATION_GAP_ANALYSIS.md`, `docs/RESEARCH_TRACEABILITY.md` | Yes | Updated in this phase where relevant |
 | Source, tests, results | Yes | — |
 
-**Before the twenty-finding table (§6) can be considered final, the audit text must be supplied.** Nine findings (AUD-02, -03, -07, -11, -12, -13, -14, -17, -19) are known only as a group of documentation topics. Their individual mapping is marked *provisional*.
+**Update 2026-12-15:** the audit text was supplied, and §6 has been reconciled with it finding by finding. The framework document has still not been stored in the repository.
 
 ## 2. Preserved baseline
 
@@ -117,32 +117,54 @@ The C5 tied cases are `dev_0028`, `dev_0078` and `lk_0200`; under C6 they are `d
 
 Diagnostic metrics may be cited from either v2 or v3, since they are identical. Plans and traces should be cited from v3.
 
-## 6. Disposition of the twenty audit findings
+## 6. Disposition of the twenty audit findings (final, reconciled with the audit text)
 
-Status values follow the brief. "Provisional" marks findings whose individual description was not available (§1).
+Source: *Independent technical and research audit*, revision `55295eb`, report dated 14 December 2026, expanded edition 15 December 2026, 61 pages. The findings register is §11 (pp. 13–15), the counterexamples §4 (p. 4) and the probes Appendix F (p. 29). The audit was supplied as a PDF attachment on 2026-12-15. It is not yet stored in the repository; storing it in a docs/reference folder is recommended.
 
-| ID | Finding (as known from the brief) | Disposition | Evidence | Research phase | Verification |
+Severity is the audit's own: 0 critical, 6 high, 10 medium, 3 low, 1 informational.
+
+The five corrected findings were rechecked on 2026-12-15 against the audit's **own** counterexamples, read-only on the Phase 1.1 code:
+
+| Audit counterexample | Phase 1 (audit) | Phase 1.1 |
+|---|---|---|
+| P_in = 60 bar, P_ex = 0 | `evaluation_error(zero_divisor)` | `diagnosed [[fi_instrument]]`; explanation prints |
+| Entropy 0 at 8 kPa (eq. 45) | x = −0.077605, h = −12.643 kJ/kg accepted | `outside_model(compressed_liquid)`, no enthalpy |
+| `lk_0040` plan, priority `bogus` | no violation | `[unknown_priority(pi_1, bogus)]` |
+| `lk_0040`, consistency mode only | diagnosed F_D, explanation incomplete | diagnosed F_D, explanation complete |
+| `lk_0200`, C5 | one plan for F_B, F_L and F_O | F_O unconditional; F_B and F_L inspections now; their corrective actions conditional |
+| Abductive vs consistency candidate sets, 300 locked cases | 0 differ (multi-fault on); 61 differ (off) | Reproduced: 0 and 61 |
+
+| ID | Sev. | Finding (audit wording, abridged) | Disposition | Evidence | Remaining work and phase |
 |---|---|---|---|---|---|
-| AUD-01 | Independent experimental assessment | Deferred to future work | — | Later phase | Not started |
-| AUD-02 | Documentation group (provisional): relation between abductive and consistency-based reasoning (shared coverage semantics, distinct roles) | Addressed through documentation (provisional) | `docs/ACADEMIC_REPORT_EVIDENCE.md` §7; register D-11, D-12 | Phase 1.1 | Documented; mapping unverified |
-| AUD-03 | Documentation group (provisional): multiple-fault limitation; 13 strict failures; Test C strict exact match 0.5667 | Accepted research limitation (provisional) | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7; dictionary 8.21; evidence §17 | Phase 1.1 | Engine unchanged (§5.3) |
-| AUD-04 | Maintenance-plan validator: unknown priority passes; and independent engineering review of recommendations | **Corrected and verified** (structural validator). Engineering review: deferred to literature and engineering validation | §4; `tests/test_planner.pl` (`planner_structure`); dictionary 8.25 | Phase 1.1 / later | 12 tests; PV unchanged |
-| AUD-05 | Engineering literature and threshold validation | Deferred to literature and engineering validation | 26 of 28 threshold rows are assumptions (`docs/TECHNICAL_VALIDATION_REPORT.md` §5) | Literature phase | Not started |
-| AUD-06 | Numerical domain: zero exhaust pressure exception | **Corrected and verified** | §3–§4; `tests/test_numeric_domain.pl`; dictionary 8.22 | Phase 1.1 | 7 tests + 450 fuzz sub-tests |
-| AUD-07 | Documentation group (provisional): synthetic data set, shared assumptions between generator and knowledge base, F_D inlet-temperature discrepancy | Accepted research limitation (provisional) | Dictionary 8.20; register D-02; evidence §12, §21. The audit's own F_D sensitivity probes are not available here and are not reproduced | Phase 1.1 | Documented |
-| AUD-08 | Steam-property domain: negative quality | **Corrected and verified** | §3–§4; dictionary 8.23 | Phase 1.1 | 11 tests; data sets regenerate identically |
-| AUD-09 | Consistency-only explanation incomplete | **Corrected and verified** | §3–§4; dictionary 8.26 | Phase 1.1 | 5 tests + 98 sub-tests |
-| AUD-10 | Ambiguous plans flattened into simultaneous faults | **Corrected and verified** | §3–§4; dictionary 8.24 | Phase 1.1 | 11 tests; plan changes only for ties |
-| AUD-11 | Documentation group (provisional): ranking, weights and signatures not tuned on the locked set | Addressed through documentation (provisional) | §5.3 (no conclusion or ranking change); CHANGELOG | Phase 1.1 | Verified by component fingerprints |
-| AUD-12 | Documentation group (provisional): SLD tracer scope | Addressed through documentation (provisional) | Evidence §10 ("restricted educational tracer") | Phase 1.1 | Documented |
-| AUD-13 | Documentation group (provisional): confidence values are relative heuristic evidence, not probabilities | Addressed through documentation (provisional) | Evidence §9; dictionary 8.7 | Phase 1.1 | Documented |
-| AUD-14 | Documentation group (provisional): equation-counting conventions | Addressed through documentation (provisional) | `docs/EQUATION_AUDIT.md`; evidence §5 | Phase 1.1 | Documented |
-| AUD-15 | Experimental comparison integrity (`compare_results/2` tolerates appended rows and columns) | Deferred to future work (known limitation) | The Phase 1.1 verification does not depend on it: the strict comparator (`experiments/strict_compare.pl`) and checksums were used (§5.4) | Future work | Strict check passed |
-| AUD-16 | Input schema validation (duplicates, types, partial imports) | Deferred to future work (known limitation) | `load_cases/1` rejects unknown fact types only. Duplicate or ill-typed observations and partial imports are not handled; the data files used are generated and checksummed | Future work | Not corrected |
-| AUD-17 | Documentation group (provisional): noise model and pre-lock exposure | Accepted research limitation (provisional) | Dictionary 8.17; register D-01; evidence §21 | Phase 1.1 | Documented |
-| AUD-18 | Trace reproducibility (Prolog variable names in SLD text traces) | Deferred to future work (known limitation) | Gap G31. Phase 1.1 comparisons hash terms after `numbervars/3`, so they are not affected; the `sld_*.txt` files still contain memory-dependent variable names | Future work | Not corrected |
-| AUD-19 | Documentation group (provisional): superseded versus current decisions | Addressed through documentation (provisional) | `docs/SPEC_DEVIATION_REGISTER.md` (approval column, D-19–D-24); evidence §22 | Phase 1.1 | Documented |
-| AUD-20 | Compliance verification against the original academic framework | Deferred to future work | Framework document not available in this session; evidence §25 maps by section reference only | Later phase | Not started |
+| AUD-01 | High | Shared generator and diagnostic model; industrial accuracy cannot be inferred | **Accepted research limitation** | Evidence package §21; audit §7 | Independently constructed cases: future work |
+| AUD-02 | High | Overlapping reasoning procedures: default candidate sets coincide in all 300 cases | **Addressed through documentation** | Reproduced 0/300 and 61/300 (above); evidence §7 (formal equivalence, generation versus rejection, single-fault path) | Full formal proof in the report (mathematical formalisation) |
+| AUD-03 | High | Incomplete multi-fault recovery: 13 injected sets scored above the selected subsets | **Accepted research limitation** | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7; dictionary 8.21; audit §9 and App. I; engine unchanged (§5.3) | Alternative semantics on a new evaluation population: future work |
+| AUD-04 | High | Maintenance validation lacks independence; a bogus priority passed | **Corrected and verified** (validator defect). **Deferred to literature and engineering validation** (independence: shared catalogue, circular action match, no professional review) | §4; `lk_0040` probe above; dictionary 8.25 | Independent review of actions: engineering validation |
+| AUD-05 | High | Engineering provenance: 26 assumption-marked thresholds; 8 kPa table row has internal residual 0.734 kJ/kg | **Deferred to literature and engineering validation** | `src/thresholds.pl`; audit §6, App. E | Threshold sources and IAPWS-IF97 check (literature brief) |
+| AUD-06 | High | Invalid measurements interrupt diagnosis | **Corrected and verified** for zero, negative and out-of-domain *numerical* values. **Not corrected** for *malformed* (non-numeric) values: `p_ex = abc` still raises `type_error(evaluable, abc/0)` (probe 2026-12-15). That residual is deferred to future work with AUD-16 | §3–§4; `tests/test_numeric_domain.pl` (450 fuzz sub-tests) | Input-type validation: future work. No case in the data sets has a non-numeric reading |
+| AUD-07 | Med. | Temperature sensitivity: changing T_in alone changed `lk_0189` (F_D → F_R from about 466–471 °C) and gave `lk_0204` a tied alternative (470–480 °C) | **Accepted research limitation** | Audit §7 p. 8, App. F p. 29; dictionary 8.20; register D-02. Locked data retained | Qualify causal claims about F_D in the report |
+| AUD-08 | Med. | Vapour-quality domain | **Corrected and verified** | Entropy-0 probe above; dictionary 8.23 | — |
+| AUD-09 | Med. | Explanation completeness for consistency-only diagnosis | **Corrected and verified** | `lk_0040` probe above; dictionary 8.26 | — |
+| AUD-10 | Med. | Plans for ambiguous diagnoses | **Corrected and verified** | `lk_0200` probe above; dictionary 8.24 | — |
+| AUD-11 | Med. | SLD trace semantics: can omit outstanding goals and variable sharing | **Addressed through documentation** | Evidence §10: "restricted educational tracer", with the two omissions named | A complete worked SLD proof by hand in the report (formalisation) |
+| AUD-12 | Med. | Evaluation exposure: tests use locked-seed variants; pre-lock sequence unavailable | **Accepted research limitation** | Evidence §21 (pre-lock exposure; `tests/test_end_to_end.pl` generator tests use locked-seed σ = 0 variants) | Prospective freeze evidence: future work |
+| AUD-13 | Med. | Ranking interpretation: four lower-ranked F_T alternatives had higher scores | **Addressed through documentation** | Evidence §9: ordering is safety, then size, then evidence, so a lower-ranked candidate can carry a higher relative confidence (`lk_0189`, `lk_0197`, `lk_0204`, `lk_0251`; `lk_0124` equal) | — |
+| AUD-14 | Med. | Noise interpretation: assumed tolerances, clipping, independent perturbations | **Addressed through documentation** | Register D-01; dictionary 8.17; evidence §18, §21 | — |
+| AUD-15 | Med. | Comparison coverage: a missing column can evade the name-based comparison | **Deferred to future work** (`compare_results/2` unchanged). Phase 1.1 verification instead used `experiments/strict_compare.pl`, which requires identical headers and rows | §5.4 | Harden `compare_results/2`: future work |
+| AUD-16 | Med. | Input schema: groundness, uniqueness, types, partial imports | **Deferred to future work** | `src/case_db.pl` unchanged; malformed-value probe (AUD-06 row) | Whole-case validation: future work |
+| AUD-17 | Low | Equation counting conventions | **Addressed through documentation** | `docs/EQUATION_AUDIT.md` §1; evidence §5 now gives the audit's alternative count (42 separately classified implemented entries) beside the project's 43 | — |
+| AUD-18 | Low | Trace reproduction: SLD files differ in variable representation | **Deferred to future work** | Gap G31; Phase 1.1 term comparisons use `numbervars/3` | Canonical variable names in exports: future work |
+| AUD-19 | Low | Superseded decisions: the handover described approved decisions as pending | **Addressed through documentation** | `docs/IMPLEMENTATION_HANDOVER.md` §8.6 corrected (2026-12-15) with a "superseded" note pointing to D-01; register approval column | — |
+| AUD-20 | Info. | Original framework unavailable | **Open** | The framework was supplied to the student but is not yet stored in or readable from the repository | Requirement-by-requirement verification (the academic requirements matrix (ACADEMIC_REQUIREMENTS_MATRIX.md, pending), pending the framework file) |
+
+**Summary.**
+- 4 corrected and verified: AUD-08, -09, -10, and AUD-06 for numerical values.
+- AUD-04 is corrected for the validator defect; its independence part is deferred.
+- 6 addressed through documentation: AUD-02, -11, -13, -14, -17, -19.
+- 4 accepted research limitations: AUD-01, -03, -07, -12.
+- 1 deferred to literature and engineering validation: AUD-05 (plus the engineering part of AUD-04).
+- 3 deferred to future work: AUD-15, -16, -18 (plus the malformed-value part of AUD-06).
+- 1 open: AUD-20.
 
 ## 7. Unexpected behavioural changes
 

@@ -20,7 +20,8 @@ Phase 1.1 corrected five defects found by the independent audit of `55295eb`. No
 | G37 (AUD-15) | Historical comparator tolerates appended rows | Open (future work); not relied on in Phase 1.1 | `experiments/strict_compare.pl` used instead |
 | G38 (AUD-16) | Input schema validation (duplicates, types, partial imports) | Open (future work) | `case_db:load_cases/1` rejects unknown fact types only |
 | G31 (AUD-18) | SLD text traces not byte-reproducible | Open (future work) | Term comparisons use `numbervars/3` |
-| G39 | Audit text and framework document not in the repository | Open | Needed to finalise the twenty-finding table and the framework mapping |
+| G39 | Audit text and framework document not in the repository | **Partly resolved (2026-12-15):** the audit was supplied and the twenty-finding table reconciled (`docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6). The framework is still needed for the academic requirements matrix (ACADEMIC_REQUIREMENTS_MATRIX.md, pending) | — |
+| G40 (AUD-06 residual) | A malformed, non-numeric reading (e.g. `p_ex = abc`) raises `type_error` and stops the diagnosis | Open (future work, with AUD-16); no data-set case is affected | Probe of 2026-12-15 |
 
 Unchanged and still open: G1 (report), G2/G3 (literature, research-gap table), G4 (figures), G6/G7 (threshold sources, knowledge-acquisition table), G8–G10 (explanation quality, plan and engineering validation), G16–G18, G19 (calibration, documented as a limitation), G22, G28, G29, G30 (multi-fault limitation, preserved).
 
