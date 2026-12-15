@@ -54,3 +54,16 @@ Branch `phase-1.1-audit-remediation` from the Phase 1 reference `55295eb`. Five 
 | `c916916` | AUD-10: `alternative_plan/5` for tied hypotheses; `plan_check_diagnoses/4`; `plan_items/2`; metrics use them | Alternatives were planned as simultaneous faults | No (PV and action match unchanged) | Plans and traces changed only for tied conclusions |
 | `b254c72` | `results/v3/`; `headline_table/1`; `experiments/validation.pl` excludes `results/v3/`; after-snapshot | Verification | No accuracy metric changed; timing only | `results/v3/comparison_with_v2.csv`, `comparison_with_historical.csv` |
 | (documentation commit) | Dictionary v0.4.3 (8.22–8.26); register D-19–D-24; this changelog; test log; gap analysis; research traceability; `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`; `docs/ACADEMIC_REPORT_EVIDENCE.md`; `docs/PREDICATES.md` regenerated | Document the corrections and prepare the report evidence | No | `experiments/check_doc_claims.pl` |
+
+## Implementation freeze and academic handover (2026-12-15)
+
+No source, data or result was changed. Documentation only.
+
+| Change | Reason | Affects scores? | Evidence |
+|---|---|---|---|
+| `docs/reference/` added: the original framework (PDF) and the independent audit (DOCX) | Controlling specification and audit preserved with the evidence | No | — |
+| Audit reconciliation (`186028e`): twenty findings dispositioned against the audit text; handover §8.6 superseded sentence corrected | Task 2 | No | `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6 |
+| `docs/ACADEMIC_REQUIREMENTS_MATRIX.md`; AUD-20 resolved | Task 1: framework compliance with page references | No | — |
+| `docs/ACADEMIC_REPORT_EVIDENCE.md` updated (headline block, exact aim, seven sections, audit probes and conventions) | Task 3 | No | — |
+| `docs/REPORT_WRITING_HANDOVER.md`, `docs/LITERATURE_RESEARCH_BRIEF.md` | Tasks 4–5 | No | — |
+| `docs/IMPLEMENTATION_FREEZE.md`; final snapshot and component fingerprints | Task 6: freeze and verification | No | Identical to the Phase 1.1 after-state |

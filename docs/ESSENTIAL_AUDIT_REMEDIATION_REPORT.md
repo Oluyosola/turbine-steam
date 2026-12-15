@@ -10,12 +10,12 @@ This phase corrected five software defects found by the independent Codex audit 
 | Required input | Available? | Note |
 |---|---|---|
 | Independent Codex audit (with appendices) | **Yes, from 2026-12-15** (PDF attachment, 61 pp.; not yet in the repository) | The five defects were first reproduced from the brief's descriptions. They were then rechecked against the audit's own counterexamples (§6) |
-| Original MSc project framework (*MSc KRR Mini-Project 15 Framework*) | **No** (not in the repository) | Its content is known only through the section-level citations in `docs/IMPLEMENTATION_HANDOVER.md`, `docs/RESEARCH_TRACEABILITY.md` and `docs/IMPLEMENTATION_GAP_ANALYSIS.md` |
+| Original MSc project framework (*MSc KRR Mini-Project 15 Framework*) | **Yes, from 2026-12-15** (`docs/reference/`) | Its content is known only through the section-level citations in `docs/IMPLEMENTATION_HANDOVER.md`, `docs/RESEARCH_TRACEABILITY.md` and `docs/IMPLEMENTATION_GAP_ANALYSIS.md` |
 | `SPEC.md`, `ENGINEERING_DICTIONARY.md` | Yes | Dictionary now v0.4.3 |
 | `docs/TECHNICAL_VALIDATION_REPORT.md`, `docs/SPEC_DEVIATION_REGISTER.md`, `docs/IMPLEMENTATION_GAP_ANALYSIS.md`, `docs/RESEARCH_TRACEABILITY.md` | Yes | Updated in this phase where relevant |
 | Source, tests, results | Yes | — |
 
-**Update 2026-12-15:** the audit text was supplied, and §6 has been reconciled with it finding by finding. The framework document has still not been stored in the repository.
+**Update 2026-12-15:** the audit text and the framework were supplied and stored in `docs/reference/`. §6 has been reconciled with the audit finding by finding, and framework compliance is in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md`.
 
 ## 2. Preserved baseline
 
@@ -155,7 +155,7 @@ The five corrected findings were rechecked on 2026-12-15 against the audit's **o
 | AUD-17 | Low | Equation counting conventions | **Addressed through documentation** | `docs/EQUATION_AUDIT.md` §1; evidence §5 now gives the audit's alternative count (42 separately classified implemented entries) beside the project's 43 | — |
 | AUD-18 | Low | Trace reproduction: SLD files differ in variable representation | **Deferred to future work** | Gap G31; Phase 1.1 term comparisons use `numbervars/3` | Canonical variable names in exports: future work |
 | AUD-19 | Low | Superseded decisions: the handover described approved decisions as pending | **Addressed through documentation** | `docs/IMPLEMENTATION_HANDOVER.md` §8.6 corrected (2026-12-15) with a "superseded" note pointing to D-01; register approval column | — |
-| AUD-20 | Info. | Original framework unavailable | **Open** | The framework was supplied to the student but is not yet stored in or readable from the repository | Requirement-by-requirement verification (the academic requirements matrix (ACADEMIC_REQUIREMENTS_MATRIX.md, pending), pending the framework file) |
+| AUD-20 | Info. | Original framework unavailable | **Addressed through documentation (resolved)**: the framework is stored in `docs/reference/` and compliance has been verified requirement by requirement | `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` (§12 records the resolution and the differences from the earlier secondary description) | Remaining items are report tasks listed in the matrix |
 
 **Summary.**
 - 4 corrected and verified: AUD-08, -09, -10, and AUD-06 for numerical values.
@@ -164,7 +164,7 @@ The five corrected findings were rechecked on 2026-12-15 against the audit's **o
 - 4 accepted research limitations: AUD-01, -03, -07, -12.
 - 1 deferred to literature and engineering validation: AUD-05 (plus the engineering part of AUD-04).
 - 3 deferred to future work: AUD-15, -16, -18 (plus the malformed-value part of AUD-06).
-- 1 open: AUD-20.
+- AUD-20 resolved through documentation (framework compliance matrix, 2026-12-15).
 
 ## 7. Unexpected behavioural changes
 

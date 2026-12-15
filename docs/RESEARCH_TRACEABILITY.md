@@ -2,6 +2,8 @@
 
 Audit date 2026-12-14, commit `8cce2d3`. Maps the research questions (framework §1.7) and specific objectives (§1.8) of the *MSc KRR Mini-Project 15 Framework* to theory, implementation, experiment, metric, available result and outstanding work. Results are from `results/` on the locked 300-case **synthetic** set (C5 = full system) unless stated. Details and file evidence: `docs/IMPLEMENTATION_HANDOVER.md`; outstanding items: `docs/IMPLEMENTATION_GAP_ANALYSIS.md` (G-numbers).
 
+**Framework check (2026-12-15).** The twelve RQs and 22 objectives in this file were compared with the original framework (`docs/reference/`, pp. 3–4) and match its wording. The verbatim text, statuses and report locations are in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` §3–§4. Framework §4.6 also requires a **conclusion** column for every RQ; its evidence basis is `docs/REPORT_WRITING_HANDOVER.md` §15.3.
+
 **Update at the end of Phase 1.1 (2026-12-15).** Five audit corrections; no reported result changed. Diagnostic metrics in `results/v3/` (Phase 1.1 code) are identical to `results/v2/` in every cell (`results/v3/strict_comparison_with_v2.csv`).
 - RQ6 / objective 11: consistency-based diagnoses are recorded in the trace and count as explanation provenance (dictionary 8.26). The equivalence of abductive and consistency candidate generation under the default configuration, and their distinct roles, are written up in `docs/ACADEMIC_REPORT_EVIDENCE.md` §7.
 - RQ9 / objective 14: explanation completeness is tested for every reasoning-mode combination (`tests/test_explain.pl`, `explain_provenance`).

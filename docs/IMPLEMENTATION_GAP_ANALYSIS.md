@@ -6,6 +6,28 @@ Priority: **Critical** = the submission cannot pass without it · **High** = an 
 
 No application code was changed during the original audit.
 
+## 000. Implementation freeze and academic handover (2026-12-15)
+
+The software implementation is frozen; see `docs/IMPLEMENTATION_FREEZE.md`. Against the original framework, the remaining gaps are **academic tasks**, not software defects. They are listed requirement by requirement in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md`:
+- the seven-section report and executive summary (G1);
+- 47–67 further sources with the framework's area distribution, at least 60 % recent peer-reviewed where the topic permits, EndNote and APA 7 (G2);
+- the research-gap table (G3);
+- 10 figures in LaTeX/TikZ (G4);
+- threshold sources and the per-proposition knowledge-acquisition table (G6, G7);
+- explanation-quality and plan-validation assessments (G8, G9);
+- engineering review (G10);
+- FR/NFR and user roles (G16);
+- FOL formulas (G17);
+- the Prolog-feature write-up (G18);
+- the development-procedure narrative (§5.2);
+- the IAPWS-IF97 check (G28).
+
+New gap found against the framework:
+
+| ID | Gap | Status |
+|---|---|---|
+| G41 | Framework §2.4 recommends 35–45 meaningful equations; the strict count is 32 (minimum of 25 met) | Report task: number and count the formal KRR definitions actually used, with the convention stated; do not inflate (matrix §5, §12) |
+
 ## 00. Status update at the end of Phase 1.1 (2026-12-15)
 
 Phase 1.1 corrected five defects found by the independent audit of `55295eb`. No rule, threshold, weight, ranking or data set changed; no diagnostic metric changed (`docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`).
@@ -20,7 +42,7 @@ Phase 1.1 corrected five defects found by the independent audit of `55295eb`. No
 | G37 (AUD-15) | Historical comparator tolerates appended rows | Open (future work); not relied on in Phase 1.1 | `experiments/strict_compare.pl` used instead |
 | G38 (AUD-16) | Input schema validation (duplicates, types, partial imports) | Open (future work) | `case_db:load_cases/1` rejects unknown fact types only |
 | G31 (AUD-18) | SLD text traces not byte-reproducible | Open (future work) | Term comparisons use `numbervars/3` |
-| G39 | Audit text and framework document not in the repository | **Partly resolved (2026-12-15):** the audit was supplied and the twenty-finding table reconciled (`docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6). The framework is still needed for the academic requirements matrix (ACADEMIC_REQUIREMENTS_MATRIX.md, pending) | — |
+| G39 | Audit text and framework document not in the repository | **Resolved (2026-12-15):** both are in `docs/reference/`; audit dispositions reconciled; framework compliance in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` | — |
 | G40 (AUD-06 residual) | A malformed, non-numeric reading (e.g. `p_ex = abc`) raises `type_error` and stops the diagnosis | Open (future work, with AUD-16); no data-set case is affected | Probe of 2026-12-15 |
 
 Unchanged and still open: G1 (report), G2/G3 (literature, research-gap table), G4 (figures), G6/G7 (threshold sources, knowledge-acquisition table), G8–G10 (explanation quality, plan and engineering validation), G16–G18, G19 (calibration, documented as a limitation), G22, G28, G29, G30 (multi-fault limitation, preserved).

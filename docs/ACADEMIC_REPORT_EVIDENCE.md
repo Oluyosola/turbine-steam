@@ -17,25 +17,52 @@ Technical source of truth for writing the MSc report. Prepared 2026-12-15 at the
 
 Cite diagnostic metrics from v2 or v3, and plans, traces and timing from v3.
 
-Two required inputs were not available when this was prepared: the original framework document, and the independent audit text. Points that depend on them are marked **[O]**.
+**Controlling specification.** The original framework (`docs/reference/MSc_KRR_Mini_Project_15_Industrial_Steam_Turbine_Fault_Diagnosis_Framework.pdf`, 13 pp.) and the independent audit (`docs/reference/Turbine-Audit-Complete.docx`; a 61-page PDF edition was also supplied) were read in full on 2026-12-15. Requirement-by-requirement compliance is in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md`, and the audit dispositions are in `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6. The self-contained handover for the report-writing agent is `docs/REPORT_WRITING_HANDOVER.md`.
+
+**Headline results (cite exactly; synthetic locked set, 300 cases; full system C5).**
+
+| Measure | Value | Status |
+|---|---|---|
+| **Strict exact match (primary case-level metric, register D-13)** | **0.9233 (277/300)** | [V] Independently reproduced by the audit (§8) |
+| Union-credit exact match (historical, secondary) | 0.9267 (278/300; the extra case is `lk_0200`) | [V] |
+| **Strict exact match on simultaneous faults (Test C)** | **0.5667 (17/30)** | [V] 13 failures, all from subset-minimality (§17) |
+| Macro-F1 / micro-F1 | 0.9588 / 0.9615 | [V] |
+| Coverage; false alarms on 30 normal cases | 0.9867; 0 | [V] |
+| ER (structural explanation completeness) / PV (structural plan validity) | 1.000 / 1.000 | [V] Structural only: **not** explanation quality and **not** engineering suitability |
+
+**Phase 1 and Phase 1.1 results.**
+- **Phase 1** (`55295eb`, `results/v2/`) produced every diagnostic result above.
+- **Phase 1.1** (`b254c72` for the results code; this branch) corrected five software defects:
+  - diagnostic metrics are identical in every cell;
+  - plans for tied conclusions changed;
+  - traces gained consistency-based provenance;
+  - timing was re-measured.
+
+  Phase 1.1 changed no rule, threshold, weight, ranking, data set or historical result.
 
 ---
 
 ## 1. Title, aim and objectives
 
-- **Title:** Development of an Explainable Prolog-Based Expert System for Industrial Steam Turbine Fault Diagnosis and Corrective Maintenance Planning.
-- **Aim [O]:** the framework's own wording is not in the repository. Proposed wording [I]: *to design, implement and evaluate a strictly Prolog-based, explainable expert system that diagnoses predefined steam-turbine faults from engineering observations by deductive, abductive and consistency-based reasoning, and turns each diagnosis into an advisory corrective-maintenance plan.* Check against framework §1.
-- **Objectives:** the 22 specific objectives of framework §1.8, with their status, are in `docs/RESEARCH_TRACEABILITY.md` §2 (status as of Phase 1 closure; none changed by Phase 1.1).
+Source: framework pp. 1 and 3–4 [V].
+
+- **Title:** *Development of an Explainable Prolog-Based Expert System for Industrial Steam Turbine Fault Diagnosis and Corrective Maintenance Planning.*
+- **Short title:** *Prolog-Based Intelligent Industrial Steam Turbine Fault Diagnosis and Maintenance Planning System.*
+- **Aim (§1.6, verbatim):** *"To build and test an explainable Prolog expert system that uses logic-based knowledge and reasoning to diagnose industrial steam-turbine faults and recommend appropriate corrective maintenance actions."*
+- **Objectives:** the 22 objectives of §1.8, quoted and mapped to evidence in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` §4.
+  - Met: 2–5, 7–15, 17–19.
+  - Partly met: 6 (FOL formulas), 16 (development narrative), 20 (explanation quality and plan validity are structural only), 21 (expressiveness and maintainability).
+  - Report tasks: 1 (turbine literature review) and 22 (limitations).
 
 ## 2. Research questions and implementation traceability
 
-The twelve research questions (framework §1.7) are mapped to theory, implementation, experiment, metric and result in `docs/RESEARCH_TRACEABILITY.md` §1. The Phase 1.1 update is at the top of that file.
+The twelve RQs (framework §1.7, pp. 3–4) are quoted verbatim with their evidence in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` §3.
 
-Answer status:
+Answer status [V]:
 - **Answerable:** RQ1, RQ3, RQ4, RQ5, RQ7, RQ8 (on synthetic data).
-- **Partly answerable:** RQ2, RQ6, RQ9, RQ10, RQ11, RQ12.
+- **Partly answerable:** RQ2 (no comparative representation study), RQ6 (abductive and consistency candidate generation coincide by construction, AUD-02), RQ9 (structural completeness only), RQ10 (no engineering review), RQ11 (maintainability not measured), RQ12 (extensibility not demonstrated).
 
-The Phase 1.1 corrections strengthen RQ6 (consistency-based provenance), RQ9 (explanation completeness for every mode combination) and RQ10 (alternatives planned as alternatives). They do not change any result.
+Framework §4.6 (p. 10) requires a table mapping every RQ to theoretical basis, implementation component, experiment, metric/result **and conclusion**. The conclusion column is a report task. The Phase 1.1 corrections strengthen RQ6, RQ9 and RQ10 without changing any result.
 
 ## 3. Architecture and module responsibilities
 
@@ -63,6 +90,8 @@ Source: `docs/EQUATION_AUDIT.md` (Phase 1) [V].
 | Implemented equations | 43 | Evaluated by the code (diagnosis, ranking or evaluation) |
 | Mathematically distinct formulations | 46 | Equations with the same formula counted once |
 | Engineering and computationally meaningful applications | 32 | Diagnosis 11 + pre-processing 7 + evidence ranking 3 + evaluation 11; a general form used only through a numbered application (eq. 27) not counted again |
+
+**Against the framework (§2.4, p. 5):** "at least 25 meaningful equations; 35–45 are recommended". 32 meets the minimum but is below the recommended range under this strict convention. Formal KRR definitions that are genuinely used could be numbered and counted transparently in the report: band classification, refutation, set exclusion, covering, hitting set, set-based E(H), borderline e_i and the ranking order. Equations must not be added only to raise the count. **Eq. 36 "Accuracy" is defined per class** (one-vs-rest, p. 7); the per-class values are in §16, beside the case-level strict exact match.
 
 Notes for the report:
 - Eqs. 19, 20 and 26 are ratios on interval scales (Celsius, gauge pressure) and are display-only (G29) [V].
@@ -251,7 +280,7 @@ Equal weights (1/1) produce ties and more false positives (gap analysis §2).
   - byte-identical regeneration of the development and locked sets;
   - historical results reproduced field by field (`results/repro_20261214/`);
   - behaviour and component fingerprints (`docs/validation/`, `results/validation/`) [V].
-- **Independent audit (Codex, of `55295eb`):** five defects reproduced and corrected (AUD-04, -06, -08, -09, -10). The disposition of all twenty findings is in `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6 [V]. The audit text itself is not in the repository [O].
+- **Independent audit (Codex, of `55295eb`):** five defects reproduced and corrected (AUD-04, -06, -08, -09, -10). The disposition of all twenty findings is in `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` §6 [V]. The audit text is in `docs/reference/`. Its verdict is "proceed to Phase 2 with specified conditions": 20 findings, 0 critical, 6 high, 10 medium, 3 low, 1 informational (audit §1, p. 1). Its Phase 2 conditions are honoured (audit §13, p. 16): strict 92.3 % as the primary headline result, 56.7 % multi-fault reported prominently, the equivalence of abductive and consistency candidates explained, validity claims qualified, and defects corrected in a separate revision.
 - **Verification versus validation:** software verification is substantially done. Engineering validation is not (`docs/TECHNICAL_VALIDATION_REPORT.md` §1, §5) [V].
 
 ## 20. Research contributions supported by the evidence [I]
@@ -272,7 +301,7 @@ Equal weights (1/1) produce ties and more false positives (gap analysis §2).
   - 11 locked cases carry an unintended present symptom;
   - correctness metrics are unaffected;
   - confidence values and candidate lists are affected in 5 cases.
-  - The audit's sensitivity probes for this discrepancy are not available here and are not reproduced [O].
+  - **Sensitivity probes (audit §7 p. 8 and App. F p. 29) [V, audit]:** changing only T_in on isolated in-memory copies, `lk_0189` changes from F_D to F_R at 466, 467.5, 469.9, 469.99, 470, 471 and 480 °C (it stays F_D at 465 °C). `lk_0204` gains a tied {F_L, F_R} alternative at 470, 471 and 480 °C. The other 9 cases are unchanged. These are local effects with all other measurements held fixed; they do not simulate a regenerated plant. The original locked results stand. Causal claims about F_D should be qualified accordingly (AUD-07).
 - **Noise model:** a synthetic perturbation, not a sensor-accuracy model (§18) [V].
 - **Thresholds:** 26 of 28 limit rows are engineering assumptions; 2 come from standards (`docs/TECHNICAL_VALIDATION_REPORT.md` §5) [V].
 - **Physical modelling:** the valve-flow model is a liquid-sizing proxy; the steam tables are small, interpolated and not validated against IAPWS-IF97 (G28) [V].
@@ -300,26 +329,14 @@ Equal weights (1/1) produce ties and more false positives (gap analysis §2).
 
 ## 23. Required figures, tables and appendices
 
-The framework's own lists are §6.2 (sixteen tables) and §6.3 (ten figures) [O]. The candidates below should be checked against those lists.
-- **Figures (none produced yet, G4):**
-  - layered architecture;
-  - data flow for one case;
-  - knowledge-representation model (fault → mechanism → symptom → indicator → variable);
-  - SLD trace for `hm_05`;
-  - multi-fault example `hm_07` across modes;
-  - ablation bar chart;
-  - sensitivity heat map;
-  - confusion matrix;
-  - ambiguous-plan example (Phase 1.1).
-- **Tables available as generated LaTeX:** `results/v3/headline_metrics.tex`, `ablation.tex`, `by_test.tex`, `metrics_c5.tex`, `confusion_c5.tex`, `sensitivity.tex`, `timing.tex`.
-- **Tables from the documentation:**
-  - fault taxonomy and variable/threshold dictionary (dictionary §2–§4);
-  - equation classification (`docs/EQUATION_AUDIT.md`);
-  - rule catalogue (`docs/RULES.md`);
-  - predicate catalogue (`docs/PREDICATES.md`);
-  - deviation register;
-  - RQ traceability.
-- **Appendices (handover §2):** A predicates; B queries (`USER_GUIDE.md`); C variables and thresholds; F data set and outputs; G data-set documentation; H traceability; I results; J source.
+These are the framework's own lists (§6.2, §6.3, appendices A–K, pp. 11–13). Status and sources for each are in `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` §9 and §11.
+- **Figures (10, none produced yet) [O]:** steam-turbine functional architecture; fault taxonomy; observation-to-diagnosis workflow; knowledge-representation model; Prolog architecture; inference trace; explanation workflow; experimental protocol; confusion matrix or performance plot; final diagnosis-to-maintenance decision chain. "Use LaTeX/TikZ for conceptual diagrams where appropriate and ensure no figure is clipped" (p. 11).
+- **Tables (16):**
+  - Ready from repository evidence: fault taxonomy; variable dictionary; mathematical-model table; predicate catalogue; rule catalogue; dataset schema; case distribution; confusion matrix; performance metrics; ablation results.
+  - To assemble: test matrix; RQ traceability (conclusion column); maintenance-plan validation (structural only).
+  - Not yet possible: literature synthesis; knowledge-source traceability; explanation-quality assessment.
+- **Generated LaTeX tables:** `results/v3/headline_metrics.tex`, `ablation.tex`, `by_test.tex`, `metrics_c5.tex`, `confusion_c5.tex`, `sensitivity.tex`, `timing.tex`.
+- **Appendices A–K:** A predicate reference; B suggested queries; C variable and threshold dictionary; D extended mathematical formulation; E knowledge-base specification; F validation and test cases; G dataset documentation; H software traceability matrix; I supplementary results; J complete Prolog source code; K final submission checklist.
 
 ## 24. Reproducibility
 
@@ -340,17 +357,17 @@ Seeds: development 20261204, locked 91517; noise and structure seeds are per cas
 
 Phase 1.1 commits are listed in `docs/CHANGELOG.md`.
 
-## 25. Mapping to the framework's sections
+## 25. Mapping to the framework's seven sections
 
-The framework document was not available. The mapping below uses the section numbers cited in the handover (`docs/IMPLEMENTATION_HANDOVER.md` §2). It covers §1–§6 and the appendices. **The seventh section of the framework could not be identified from the repository and must be confirmed** [O].
+The report follows the framework's section structure exactly (pp. 3–11). The executive summary and contents come before Section 1 (pp. 2 and 12). The executive summary must be 200–300 words covering elements (i)–(ix) of p. 2, and must not claim unmeasured results.
 
-| Framework section (as cited) | Evidence here |
-|---|---|
-| §1 Introduction, research gap, RQs, objectives, literature | §1–§2, §20, §22 |
-| §2 Engineering and mathematical foundation (fault universe, variables, equations, evidence, formal reasoning, metrics) | §4–§9, §13 |
-| §3 System design (requirements, architecture, knowledge acquisition, Prolog implementation, reasoning, evidence, maintenance, explanation) | §3, §6–§11 |
-| §4 Dataset and experimental evaluation (fields, Tests A–J, development/locked, confusion and metrics, configurations, RQ traceability) | §12–§18 |
-| §5 Implementation and testing (environment, development sequence, tests, README, user guide) | §19, §24 |
-| §6 Deliverables, required tables and figures, assessment criteria | §23; `docs/RESEARCH_TRACEABILITY.md` §3 |
-| Appendices A–J | §23 |
-| Seventh section | **[O] to be identified from the framework** |
+| Report section (framework title) | Pages | Evidence in this package |
+|---|---|---|
+| 1 Introduction (1.1–1.9) | 3–4 | §1, §2, §20; literature brief |
+| 2 Theoretical Foundation and Knowledge Representation (2.1–2.6) | 4–7 | §4–§10, §17 |
+| 3 Design and Development of the Prolog Expert System (3.1–3.8) | 8–9 | §3, §6–§11 |
+| 4 Dataset, Experimental Methodology and Evaluation (4.1–4.6) | 9–10 | §12–§18 |
+| 5 Expert-System Software Development, Documentation and Reproducibility (5.1–5.5) | 10 | §19, §24 |
+| 6 Assessment Framework and Research Deliverables (6.1–6.6) | 10–11 | §23; assessment against §6.4–6.6 [I]: `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` §1, §9.4 |
+| 7 Conclusion and Final Project Specification | 11 | §2, §20–§22 |
+| Appendices A–K | 11–13 | §23 |
