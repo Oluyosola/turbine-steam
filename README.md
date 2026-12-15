@@ -4,6 +4,8 @@ MSc KRR Mini-Project 15: *Development of an Explainable Prolog-Based Expert Syst
 
 by Oluyosola Olamijulo
 
+**Live test page:** https://turbine-es-tester.onrender.com (first load after a quiet period can take about a minute)
+
 The system diagnoses faults of an industrial condensing steam turbine from process measurements, explains every conclusion, and proposes a corrective-maintenance plan. It is written entirely in SWI-Prolog. It covers 13 fault classes, including normal operation, and has 25 observation variables and 24 Horn-clause mechanism rules.
 
 The engine combines:
