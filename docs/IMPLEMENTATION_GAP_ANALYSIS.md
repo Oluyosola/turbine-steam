@@ -6,6 +6,24 @@ Priority: **Critical** = the submission cannot pass without it · **High** = an 
 
 No application code was changed during the original audit.
 
+## 00. Status update at the end of Phase 1.1 (2026-12-15)
+
+Phase 1.1 corrected five defects found by the independent audit of `55295eb`. No rule, threshold, weight, ranking or data set changed; no diagnostic metric changed (`docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`).
+
+| ID | Gap | Status after Phase 1.1 | Evidence |
+|---|---|---|---|
+| G32 (AUD-06) | Indicator domain error: P_ex = 0 ended the diagnosis | **Resolved** | Dictionary 8.22; `tests/test_numeric_domain.pl` |
+| G33 (AUD-08) | Negative vapour quality accepted in eq. 45 | **Resolved** | Dictionary 8.23; `steam_props:exhaust_state/3` |
+| G34 (AUD-04) | Plan validator accepted unknown priorities and malformed items | **Resolved (structural)**; engineering review still open (G9) | Dictionary 8.25 |
+| G35 (AUD-09) | Consistency-only explanations incomplete | **Resolved** | Dictionary 8.26 |
+| G36 (AUD-10) | Tied hypotheses planned as simultaneous faults | **Resolved** | Dictionary 8.24; `alternative_plan/5` |
+| G37 (AUD-15) | Historical comparator tolerates appended rows | Open (future work); not relied on in Phase 1.1 | `experiments/strict_compare.pl` used instead |
+| G38 (AUD-16) | Input schema validation (duplicates, types, partial imports) | Open (future work) | `case_db:load_cases/1` rejects unknown fact types only |
+| G31 (AUD-18) | SLD text traces not byte-reproducible | Open (future work) | Term comparisons use `numbervars/3` |
+| G39 | Audit text and framework document not in the repository | Open | Needed to finalise the twenty-finding table and the framework mapping |
+
+Unchanged and still open: G1 (report), G2/G3 (literature, research-gap table), G4 (figures), G6/G7 (threshold sources, knowledge-acquisition table), G8–G10 (explanation quality, plan and engineering validation), G16–G18, G19 (calibration, documented as a limitation), G22, G28, G29, G30 (multi-fault limitation, preserved).
+
 ## 0. Status update at the end of the technical-validation phase (2026-12-14)
 
 The tables in §1–§5 are the baseline audit at commit `8cce2d3` and are kept as the record. This section shows what the validation phase resolved and what it found. Details: `docs/TECHNICAL_VALIDATION_REPORT.md`.

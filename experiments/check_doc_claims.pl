@@ -35,6 +35,8 @@ doc_file('docs/TECHNICAL_VALIDATION_REPORT.md').
 doc_file('docs/METRICS_AUDIT.md').
 doc_file('docs/NOISE_MODEL_REVIEW.md').
 doc_file('docs/EQUATION_AUDIT.md').
+doc_file('docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md').
+doc_file('docs/ACADEMIC_REPORT_EVIDENCE.md').
 doc_file('docs/MULTI_FAULT_FAILURE_ANALYSIS.md').
 doc_file('docs/TRACEABILITY.md').
 

@@ -42,6 +42,7 @@ The results are kept in three places:
 |---|---|---|
 | `results/` (files directly in it, `dev/`, `traces/`) | **Historical results of 2026-12-04.** Never rewritten: the runner refuses these directories | The original `run_all` |
 | `results/v2/` | Current results: every historical column unchanged, plus per-class accuracy and the ambiguity-aware metrics (`docs/METRICS_AUDIT.md`); analyses in `analysis/` and `noise_review/` | `run_all` (refuses a non-empty directory; rerun with `swipl -g "run_all('results/v2', [overwrite(true)])" -t halt experiments/run_all.pl`) |
+| `results/v3/` | Phase 1.1 results (audit corrections, `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`): diagnostic metrics identical to `results/v2/` in every cell; plans for tied conclusions and traces with consistency provenance; re-measured timing | `swipl -g "run_all('results/v3', [])" -t halt experiments/run_all.pl`; strict check `experiments/strict_compare.pl` |
 | `results/repro_20261214/` | The historical output set recomputed on 2026-12-14 (identical in every non-timing field) | `swipl -g "reproduce_historical('results/repro_YYYYMMDD')" -t halt experiments/run_all.pl` (a new directory each time) |
 
 To compare a run with the historical results field by field (CPU-time fields skipped): `swipl -g "compare_results(results, 'results/v2')" -t halt experiments/run_all.pl`. Validation snapshots (checksums of the historical results and of the diagnostic behaviour) are made with `experiments/validation.pl` and stored in `docs/validation/`.

@@ -2,6 +2,14 @@
 
 Audit date 2026-12-14, commit `8cce2d3`. Maps the research questions (framework §1.7) and specific objectives (§1.8) of the *MSc KRR Mini-Project 15 Framework* to theory, implementation, experiment, metric, available result and outstanding work. Results are from `results/` on the locked 300-case **synthetic** set (C5 = full system) unless stated. Details and file evidence: `docs/IMPLEMENTATION_HANDOVER.md`; outstanding items: `docs/IMPLEMENTATION_GAP_ANALYSIS.md` (G-numbers).
 
+**Update at the end of Phase 1.1 (2026-12-15).** Five audit corrections; no reported result changed. Diagnostic metrics in `results/v3/` (Phase 1.1 code) are identical to `results/v2/` in every cell (`results/v3/strict_comparison_with_v2.csv`).
+- RQ6 / objective 11: consistency-based diagnoses are recorded in the trace and count as explanation provenance (dictionary 8.26). The equivalence of abductive and consistency candidate generation under the default configuration, and their distinct roles, are written up in `docs/ACADEMIC_REPORT_EVIDENCE.md` §7.
+- RQ9 / objective 14: explanation completeness is tested for every reasoning-mode combination (`tests/test_explain.pl`, `explain_provenance`).
+- RQ10 / objective 15: tied hypotheses are planned as alternatives (common, discriminating and conditional actions, plus a safety hold; dictionary 8.24); the validator rejects malformed plans (8.25). Engineering review is still outstanding.
+- RQ2 / objective 4: domain conditions of eqs. 1 and 45 (dictionary 8.22, 8.23).
+- RQ12: Phase 1.1 preservation checks (`docs/validation/snapshot_phase1_1_*.txt`, component fingerprints `results/validation/components_*.csv`); test suite 307 + 1,210.
+- Consolidated report evidence: `docs/ACADEMIC_REPORT_EVIDENCE.md`.
+
 **Update at the end of the technical-validation phase (2026-12-14).** New evidence relevant to the RQs, without changing any result below:
 - RQ1, RQ3, RQ5: strict ambiguity-aware exact match (C5 0.923; C1 0.793 instead of the union-credit 0.863) and the other ambiguity metrics (`docs/METRICS_AUDIT.md`, `results/v2/ambiguity_by_config.csv`). Use strict exact match when comparing configurations.
 - RQ3, RQ5, RQ6: root causes of all multiple-fault failures (`docs/MULTI_FAULT_FAILURE_ANALYSIS.md`).
