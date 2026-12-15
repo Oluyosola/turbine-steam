@@ -50,11 +50,12 @@ file_sha256(File, Hex) :-
     hash_atom(H, Hex).
 
 %! historical_result_files(-Files) is det.
-%  Every regular file under results/ except results/v2/, results/validation/ and results/repro_*/.
+%  Every regular file under results/ except results/v2/, results/v3/, results/validation/ and results/repro_*/
 historical_result_files(Files) :-
     findall(F, ( directory_member('results', F, [recursive(true)]),
                  exists_file(F),
                  \+ sub_atom(F, 0, _, _, 'results/v2/'),
+                 \+ sub_atom(F, 0, _, _, 'results/v3/'),     % Phase 1.1 results
                  \+ sub_atom(F, 0, _, _, 'results/validation/'),
                  \+ sub_atom(F, 0, _, _, 'results/repro_') ),
             F0),
