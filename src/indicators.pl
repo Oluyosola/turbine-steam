@@ -99,9 +99,13 @@ observed(C, Var) :-
 %! indicator(+Case, ?Name, -Value) is nondet.
 %  Value of a diagnostic indicator for Case. See the module comment.
 
-% Eq. 1: pressure ratio, P_ex converted from kPa to bar.
+% Eq. 1: pressure ratio, P_ex converted from kPa to bar. Defined only for an
+% absolute exhaust pressure above zero; otherwise the indicator is unavailable
+% (fails), as for every other indicator outside its domain. No value is
+% substituted (Phase 1.1, AUD-06).
 indicator(C, pressure_ratio, V) :-
     v(C, p_in, Pin), v(C, p_ex, Pex),
+    Pex > 0,
     V is Pin / (Pex / 100).
 % Inlet state from the superheated table (P in MPa = bar / 10).
 indicator(C, h_in, H) :-

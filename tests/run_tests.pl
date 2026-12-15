@@ -22,3 +22,4 @@
 :- ensure_loaded(test_end_to_end).
 :- ensure_loaded(test_cuts).
 :- ensure_loaded(test_metrics).
+:- ensure_loaded(test_numeric_domain).
