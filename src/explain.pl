@@ -22,7 +22,8 @@ explanation, and checks that a trace is complete (drives ER, eq. 42).
 
 %! explanation_complete(+Trace) is semidet.
 %  SPEC 6: at least one symptom or missing step; every diagnosed fault has a
-%  rule_fired step or appears in an abduction step; a conclusion step; and,
+%  rule_fired step or appears in an abduction or consistency_diagnoses step
+%  (Phase 1.1, AUD-09); a conclusion step; and,
 %  unless the result is normal, a plan step when the case was diagnosed.
 explanation_complete(Trace) :-
     ( memberchk(step(symptom, _), Trace) ; memberchk(step(missing, _), Trace) ), !,  % CUT: green — semidet test, the disjunction only checks existence
@@ -38,6 +39,9 @@ derived(Trace, F) :-
     memberchk(step(rule_fired, rule(_, F, _)), Trace), !.  % CUT: green — semidet existence test
 derived(Trace, F) :-
     memberchk(step(abduction, candidates(Hs)), Trace),
+    member(H, Hs), memberchk(F, H), !.                      % CUT: green — semidet existence test
+derived(Trace, F) :-                                       % Phase 1.1, AUD-09: consistency provenance
+    memberchk(step(consistency_diagnoses, candidates(Hs)), Trace),
     member(H, Hs), memberchk(F, H), !.                      % CUT: green — semidet existence test
 
 %! print_explanation(+Result) is det.
@@ -110,6 +114,10 @@ explain_step(S, step(abduction, candidates([]))) :-
 explain_step(S, step(abduction, candidates(Hs))) :-
     Hs = [_|_],
     item(S, "Abduction: minimal fault sets that explain every present symptom without contradicting a normal one: ~w.", [Hs]).
+explain_step(_, step(consistency_diagnoses, candidates([]))).
+explain_step(S, step(consistency_diagnoses, candidates(Hs))) :-
+    Hs = [_|_],
+    item(S, "Consistency-based diagnoses: minimal fault sets consistent with every observation that hit every conflict: ~w.", [Hs]).
 explain_step(S, step(consistency, consistency(conflicts(Cs), rejected(Rs)))) :-
     item(S, "Consistency check: conflict sets ~w; rejected candidates ~w.", [Cs, Rs]).
 explain_step(S, step(evidence, evidence(scores(Ss), note(heuristic)))) :-

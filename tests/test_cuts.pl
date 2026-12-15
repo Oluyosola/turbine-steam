@@ -97,8 +97,9 @@ ec_nc(T) :-
     ( St == diagnosed -> memberchk(step(plan, [_|_]), T) ; true ).
 d_nc(T, F) :- memberchk(step(rule_fired, rule(_, F, _)), T).
 d_nc(T, F) :- memberchk(step(abduction, candidates(Hs)), T), member(H, Hs), memberchk(F, H).
+d_nc(T, F) :- memberchk(step(consistency_diagnoses, candidates(Hs)), T), member(H, Hs), memberchk(F, H).
 
-test(explanation_complete, [forall(( hm_case(C), member(Drop, [none, plan, conclusion, rule_fired, symptom]) ))]) :-
+test(explanation_complete, [forall(( hm_case(C), member(Drop, [none, plan, conclusion, rule_fired, symptom, abduction, consistency_diagnoses]) ))]) :-
     full_config(Cfg), diagnose(C, Cfg, result(_, _, _, _, T0, _)),
     exclude([step(K, _)]>>(K == Drop), T0, T),
     ( explanation_complete(T) -> A = yes ; A = no ),

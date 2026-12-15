@@ -22,6 +22,7 @@ Result = result(CaseId, Status, Diagnoses, Ranked, Trace, Plan):
 
 Steps that SPEC 6 writes with more than two arguments are wrapped so every
 step is step/2: step(consistency, consistency(conflicts(Cs), rejected(Rs))),
+step(consistency_diagnoses, candidates(Ds)) (the consistency-mode diagnoses, Phase 1.1),
 step(evidence, evidence(scores(Ss), note(heuristic))),
 step(conclusion, conclusion(Status, FaultSets, ambiguous(Bool))).
 */
@@ -264,8 +265,9 @@ build_trace(t(C, Modes, Opts, Table, Fired, Abd, Cons, Rejected, Ranked,
     ->  AbdSteps = [step(abduction, candidates(Abd))]
     ;   AbdSteps = []
     ),
-    (   Cons = cons(Conflicts, _)
-    ->  ConsSteps = [step(consistency, consistency(conflicts(Conflicts), rejected(Rejected)))]
+    (   Cons = cons(Conflicts, ConsDs)
+    ->  ConsSteps = [step(consistency, consistency(conflicts(Conflicts), rejected(Rejected))),
+                     step(consistency_diagnoses, candidates(ConsDs))]   % Phase 1.1, AUD-09
     ;   ConsSteps = []
     ),
     (   option(evidence(on), Opts), Ranked = [_|_], Status == diagnosed
