@@ -1,0 +1,6 @@
+.git
+results
+docs
+tests
+*.md
+!web/*.md

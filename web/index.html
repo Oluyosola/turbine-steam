@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbine Diagnosis Tester</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1c2330; --muted:#5b6474; --line:#dde1e7;
+  --accent:#1f5fae; --accent-ink:#ffffff; --ok:#1d7a46; --ok-bg:#e5f4ec;
+  --warn:#9a5b00; --warn-bg:#fdf1dc; --bad:#b3261e; --bad-bg:#fbe7e5; --code:#f1f3f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12161c; --panel:#1a2029; --ink:#e6e9ee; --muted:#9aa4b2; --line:#2c3542;
+    --accent:#5b9be6; --accent-ink:#0d1117; --ok:#5fce8f; --ok-bg:#16301f;
+    --warn:#f0b75a; --warn-bg:#352812; --bad:#ff8a80; --bad-bg:#3a1a18; --code:#11161d;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1200px;margin:0 auto}
+h1{font-size:1.4rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:0}
+.note{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:4px;font-size:.9rem}
+main{max-width:1200px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+label{font-size:.85rem;color:var(--muted)}
+select,input,button{font:inherit;color:inherit}
+select,input{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--muted);border-radius:6px 6px 0 0;padding:8px 12px}
+.tabs button.on{color:var(--ink);border:1px solid var(--line);border-bottom-color:var(--panel);margin-bottom:-1px;background:var(--panel)}
+.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:600}
+.c-ok{background:var(--ok-bg);color:var(--ok)} .c-warn{background:var(--warn-bg);color:var(--warn)} .c-bad{background:var(--bad-bg);color:var(--bad)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:480px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field input{width:100%}
+.field .hint{font-size:.75rem;color:var(--muted)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0 12px;font-size:.92rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.err{color:var(--bad);font-size:.9rem;margin:6px 0}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Steam-Turbine Fault Diagnosis: Test Interface</h1>
+  <p class="sub">Explainable Prolog expert system (SWI-Prolog). Every result on this page comes directly from the frozen diagnostic engine.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="bar">
+      <label for="cfg">Configuration</label>
+      <select id="cfg"></select>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="t-scen">Test scenarios</button>
+      <button data-tab="t-lib">Case library</button>
+      <button data-tab="t-obs">Enter observations</button>
+    </div>
+
+    <div id="t-scen">
+      <p class="muted">Representative behaviours with their expected result. Each scenario uses its own configuration.</p>
+      <div class="bar"><button id="runAll">Run all scenarios</button><span id="scenSummary" class="muted"></span></div>
+      <div class="scroll"><table id="scenTable"><thead><tr><th>Scenario</th><th>Case</th><th>Cfg</th><th>Expected</th><th>Result</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div id="t-lib" class="hidden">
+      <div class="bar">
+        <label for="set">Set</label>
+        <select id="set"><option value="handmade">Handmade (18)</option><option value="locked">Locked test set (300)</option><option value="dev">Development set (108)</option></select>
+        <label for="case">Case</label>
+        <select id="case"></select>
+      </div>
+      <dl class="kv" id="caseInfo"></dl>
+      <div class="bar">
+        <button id="runCase">Diagnose</button>
+        <button id="cmpCase" class="ghost">Compare C1–C7</button>
+        <button id="editCase" class="ghost">Edit observations</button>
+      </div>
+      <div class="scroll"><table id="cmpTable" class="hidden"><thead><tr><th>Config</th><th>Status</th><th>Conclusion</th><th>Strict match</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div id="t-obs" class="hidden">
+      <p class="muted">Leave a field empty if it was not measured: missing values are treated as <em>unknown</em>, never as normal.</p>
+      <div class="bar">
+        <label for="regime">Regime</label><select id="regime"></select>
+        <button id="loadDesign" class="ghost">Design point</button>
+        <button id="clearObs" class="ghost">Clear all</button>
+      </div>
+      <div class="grid" id="obsGrid"></div>
+      <h2 style="margin-top:14px">Flags</h2>
+      <div class="grid" id="flagGrid"></div>
+      <div class="bar" style="margin-top:12px"><button id="runCustom">Diagnose these observations</button></div>
+    </div>
+    <div id="leftErr" class="err"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>Result</h2>
+    <div id="result"><p class="muted">Run a scenario, a stored case or your own observations.</p></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let schema, cases = [], lastInput = null;
+const faultName = {};
+
+async function api(path, body){
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fset = set => '{' + set.map(f => f).join(', ') + '}';
+const conclusion = d => d.diagnoses.length === 0 ? '—' : d.diagnoses.map(fset).join(' or ');
+function statusChip(s){
+  const cls = s === 'normal' ? 'c-ok' : s === 'diagnosed' ? 'c-warn' : 'c-bad';
+  return `<span class="chip ${cls}">${esc(s.replace(/_/g,' '))}</span>`;
+}
+const same = (a,b) => JSON.stringify(a.map(x => [...x].sort()).sort()) === JSON.stringify(b.map(x => [...x].sort()).sort());
+
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  ['t-scen','t-lib','t-obs'].forEach(id => $('#'+id).classList.toggle('hidden', id !== b.dataset.tab));
+});
+
+function showResult(d, input){
+  lastInput = input;
+  const ranked = d.ranked.map(r => `<tr><td>${esc(fset(r.set))}</td><td>${r.score === null ? 'unscored' : r.score.toFixed(3)}</td></tr>`).join('');
+  const names = [...new Set(d.diagnoses.flat())].map(f => `${esc(f)}: ${esc(faultName[f] || '')}`).join('<br>');
+  let match = '';
+  if(d.label !== null){
+    match = `<dt>Label (expected)</dt><dd>${esc(fset(d.label))}</dd>
+             <dt>Strict exact match</dt><dd>${d.strict_match ? '<span class="chip c-ok">yes</span>' : '<span class="chip c-bad">no</span>'}</dd>`;
+  }
+  $('#result').innerHTML = `
+    <dl class="kv">
+      <dt>Case</dt><dd>${esc(d.case)} (${esc(d.regime)})</dd>
+      <dt>Configuration</dt><dd>${esc(d.config.toUpperCase())}</dd>
+      <dt>Status</dt><dd>${statusChip(d.status)}${d.ambiguous ? ' <span class="chip c-warn">tied alternatives</span>' : ''}</dd>
+      <dt>Conclusion</dt><dd>${esc(conclusion(d))}${names ? '<br><span class="muted">' + names + '</span>' : ''}</dd>
+      ${match}
+      <dt>CPU time</dt><dd>${d.cpu_ms.toFixed(2)} ms</dd>
+    </dl>
+    ${ranked ? `<div class="scroll"><table><thead><tr><th>Ranked candidate</th><th>Relative confidence (not a probability)</th></tr></thead><tbody>${ranked}</tbody></table></div>` : ''}
+    <div class="tabs" style="margin-top:14px">
+      <button class="on" data-out="o-exp">Explanation</button>
+      <button data-out="o-plan">Maintenance plan</button>
+      <button data-out="o-sld">SLD trace</button>
+    </div>
+    <pre id="o-exp">${esc(d.explanation || '(explanation switched off in C7)')}</pre>
+    <pre id="o-plan" class="hidden">${esc(d.plan || 'No corrective plan: the case was not diagnosed with a fault.')}</pre>
+    <div id="o-sld" class="hidden"><button id="loadSld" class="ghost">Show SLD derivations of fault_rule/4</button><pre id="sldOut" class="hidden"></pre></div>`;
+  document.querySelectorAll('#result .tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#result .tabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['o-exp','o-plan','o-sld'].forEach(id => $('#'+id).classList.toggle('hidden', id !== b.dataset.out));
+  });
+  $('#loadSld').onclick = async () => {
+    try{ const t = await api('/api/sld', lastInput); $('#sldOut').textContent = t.trace; $('#sldOut').classList.remove('hidden'); }
+    catch(e){ $('#sldOut').textContent = e.message; $('#sldOut').classList.remove('hidden'); }
+  };
+}
+function showError(e){ $('#result').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+
+async function run(input){
+  $('#leftErr').textContent = '';
+  try{ showResult(await api('/api/diagnose', input), input); }
+  catch(e){ showError(e); }
+}
+
+// ---------- scenarios
+function buildScenarios(){
+  const tb = $('#scenTable tbody');
+  tb.innerHTML = schema.scenarios.map(s => `
+    <tr id="sc-${s.id}"><td><strong>${esc(s.title)}</strong><br><span class="muted">${esc(s.expected)}</span></td>
+    <td>${esc(s.case)}</td><td>${esc(s.config.toUpperCase())}</td>
+    <td>${esc(s.expected_status.replace(/_/g,' '))}<br><span class="muted">${esc(s.expected_diagnoses.map(fset).join(' or ') || '—')}</span></td>
+    <td class="res">—</td><td><button class="ghost" data-run="${s.id}">Run</button></td></tr>`).join('');
+  tb.querySelectorAll('button[data-run]').forEach(b => b.onclick = () => runScenario(schema.scenarios.find(s => s.id === b.dataset.run), true));
+}
+async function runScenario(s, show){
+  const cell = $(`#sc-${s.id} .res`);
+  try{
+    const d = await api('/api/diagnose', {case:s.case, config:s.config});
+    const pass = d.status === s.expected_status && same(d.diagnoses, s.expected_diagnoses);
+    cell.innerHTML = pass ? '<span class="chip c-ok">as expected</span>' : `<span class="chip c-bad">differs</span><br>${esc(d.status)} ${esc(conclusion(d))}`;
+    if(show) showResult(d, {case:s.case, config:s.config});
+    return pass;
+  }catch(e){ cell.innerHTML = `<span class="chip c-bad">error</span> ${esc(e.message)}`; return false; }
+}
+$('#runAll').onclick = async () => {
+  $('#runAll').disabled = true; let n = 0;
+  for(const s of schema.scenarios){ if(await runScenario(s, false)) n++; }
+  $('#scenSummary').textContent = `${n} of ${schema.scenarios.length} scenarios behaved as expected.`;
+  $('#runAll').disabled = false;
+};
+
+// ---------- case library
+function fillCases(){
+  const set = $('#set').value;
+  $('#case').innerHTML = cases.filter(c => c.set === set).map(c => `<option value="${c.id}">${c.id} — ${c.regime} — ${fset(c.label)}</option>`).join('');
+  showCaseInfo();
+}
+function showCaseInfo(){
+  const c = cases.find(x => x.id === $('#case').value); if(!c) return;
+  $('#caseInfo').innerHTML = `<dt>Regime</dt><dd>${esc(c.regime)}</dd><dt>Tags</dt><dd>${esc(c.tags.join(', ') || '—')}</dd><dt>Label</dt><dd>${esc(fset(c.label))}</dd>`;
+  $('#cmpTable').classList.add('hidden');
+}
+$('#set').onchange = fillCases;
+$('#case').onchange = showCaseInfo;
+$('#runCase').onclick = () => run({case:$('#case').value, config:$('#cfg').value});
+$('#cmpCase').onclick = async () => {
+  const id = $('#case').value, tb = $('#cmpTable tbody');
+  tb.innerHTML = ''; $('#cmpTable').classList.remove('hidden');
+  for(const c of schema.configs){
+    try{
+      const d = await api('/api/diagnose', {case:id, config:c.id});
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${c.id.toUpperCase()} <span class="muted">${esc(c.description)}</span></td><td>${statusChip(d.status)}</td><td>${esc(conclusion(d))}</td><td>${d.strict_match ? 'yes' : 'no'}</td></tr>`);
+    }catch(e){ tb.insertAdjacentHTML('beforeend', `<tr><td>${c.id}</td><td colspan="3" class="err">${esc(e.message)}</td></tr>`); }
+  }
+};
+$('#editCase').onclick = async () => {
+  try{
+    const c = await api('/api/case?id=' + encodeURIComponent($('#case').value));
+    clearObs(); $('#regime').value = c.regime;
+    c.obs.forEach(o => { const el = $('#v-' + o.var); if(el) el.value = o.value; });
+    c.flags.forEach(f => {
+      if(f.flag === 'frozen_vars') $('#f-frozen').value = f.value.join(', ');
+      else { const el = $('#f-' + f.flag); if(el) el.value = String(f.value); }
+    });
+    document.querySelector('.tabs button[data-tab="t-obs"]').click();
+  }catch(e){ $('#leftErr').textContent = e.message; }
+};
+
+// ---------- observations
+function buildObs(){
+  $('#regime').innerHTML = schema.regimes.map(r => `<option>${r}</option>`).join('');
+  $('#regime').value = 'full_load';
+  $('#obsGrid').innerHTML = schema.variables.map(v => `
+    <div class="field"><label for="v-${v.id}">${esc(v.symbol)} <span class="muted">(${esc(v.unit)})</span></label>
+    <input id="v-${v.id}" inputmode="decimal" placeholder="not measured">
+    <span class="hint">${esc(v.name)}; range ${v.lo} to ${v.hi}${v.core ? '' : '; not core'}</span></div>`).join('');
+  const tf = id => `<div class="field"><label for="f-${id}">${id}</label><select id="f-${id}"><option value="">unknown</option><option>true</option><option>false</option></select></div>`;
+  $('#flagGrid').innerHTML = tf('trip_cmd') + tf('drain_alarm') + tf('vacuum_established') +
+    `<div class="field"><label for="f-frozen">frozen_vars</label><input id="f-frozen" placeholder="e.g. t_b, v_rms"><span class="hint">comma-separated variable names</span></div>`;
+}
+function clearObs(){
+  schema.variables.forEach(v => $('#v-' + v.id).value = '');
+  ['trip_cmd','drain_alarm','vacuum_established'].forEach(f => $('#f-' + f).value = '');
+  $('#f-frozen').value = '';
+}
+function loadDesign(){
+  clearObs(); $('#regime').value = 'full_load';
+  schema.variables.forEach(v => { if(v.design !== null) $('#v-' + v.id).value = v.design; });
+  $('#f-trip_cmd').value = 'false'; $('#f-drain_alarm').value = 'false';
+}
+$('#clearObs').onclick = clearObs;
+$('#loadDesign').onclick = loadDesign;
+$('#runCustom').onclick = () => {
+  const obs = {}, flags = {};
+  for(const v of schema.variables){
+    const raw = $('#v-' + v.id).value.trim();
+    if(raw === '') continue;
+    const n = Number(raw);
+    if(!Number.isFinite(n)){ $('#leftErr').textContent = `${v.symbol} must be a number, or empty if not measured.`; return; }
+    obs[v.id] = n;
+  }
+  ['trip_cmd','drain_alarm','vacuum_established'].forEach(f => { const x = $('#f-' + f).value; if(x) flags[f] = x === 'true'; });
+  const fz = $('#f-frozen').value.split(',').map(s => s.trim()).filter(Boolean);
+  if(fz.length || $('#f-trip_cmd').value) flags.frozen_vars = fz;
+  run({custom:{regime:$('#regime').value, obs, flags}, config:$('#cfg').value});
+};
+
+// ---------- start
+(async () => {
+  try{
+    schema = await api('/api/schema');
+    schema.faults.forEach(f => faultName[f.id] = f.name);
+    $('#cfg').innerHTML = schema.configs.map(c => `<option value="${c.id}" ${c.id === 'c5' ? 'selected' : ''}>${c.id.toUpperCase()} — ${esc(c.description)}</option>`).join('');
+    cases = (await api('/api/cases')).cases;
+    buildScenarios(); fillCases(); buildObs(); loadDesign();
+  }catch(e){ showError(new Error('Could not reach the Prolog server: ' + e.message)); }
+})();
+</script>
+</body>
+</html>

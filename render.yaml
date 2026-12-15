@@ -1,0 +1,9 @@
+# Render blueprint: New > Blueprint, then select this repository.
+services:
+  - type: web
+    name: turbine-es-tester
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: false
