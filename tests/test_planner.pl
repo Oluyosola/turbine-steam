@@ -101,3 +101,73 @@ test(expected_actions_match_handmade, [forall(( expected_actions(C, E), E \== []
     As == E.
 
 :- end_tests(planner).
+
+/*  Phase 1.1, AUD-04: a plan that is malformed in any checked way is
+    rejected explicitly; no lookup may fail silently into "valid".
+*/
+
+hm05_plan(T, Pred, Plan) :-
+    full_config(Cfg), diagnose(hm_05, Cfg, R),
+    R = result(_, _, _, _, _, Plan),
+    predicted_faults(R, Pred),
+    symptom_table(hm_05, [], T).
+
+:- begin_tests(planner_structure, [setup(load_handmade_p)]).
+
+% Reproduced audit case: an unknown priority passed with no violation.
+test(unknown_priority_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, A, _, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, A, p9_whenever, Pre, V)|Rest], Vs),
+    memberchk(unknown_priority(I, p9_whenever), Vs).
+test(numeric_priority_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, A, _, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, A, 1, Pre, V)|Rest], Vs),
+    memberchk(unknown_priority(I, 1), Vs).
+test(malformed_item_rejected, [nondet]) :-
+    hm05_plan(T, Pred, Plan),
+    plan_check(T, Pred, [foo(bar)|Plan], Vs),
+    memberchk(malformed_item(foo(bar)), Vs).
+test(wrong_arity_item_rejected, [nondet]) :-
+    hm05_plan(T, Pred, Plan),
+    plan_check(T, Pred, [plan_item(px, fl_lubrication, a_fl_check)|Plan], Vs),
+    memberchk(malformed_item(plan_item(px, fl_lubrication, a_fl_check)), Vs).
+test(non_ground_item_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, _, A, P, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, _F, A, P, Pre, V)|Rest], Vs),
+    memberchk(malformed_item(_), Vs).
+test(plan_not_a_list_rejected) :-
+    symptom_table(hm_05, [], T),
+    plan_check(T, [fl_lubrication], not_a_plan, Vs),
+    Vs == [malformed_plan].
+test(prerequisites_not_a_list_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, A, P, _, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, A, P, permit_to_work, V)|Rest], Vs),
+    memberchk(invalid_prerequisites(I), Vs).
+test(unknown_prerequisite_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, A, P, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, A, P, [ask_a_friend|Pre], V)|Rest], Vs),
+    memberchk(unknown_prerequisite(I, ask_a_friend), Vs).
+test(malformed_verification_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, A, P, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, A, P, Pre, [check_it|V])|Rest], Vs),
+    memberchk(malformed_verification(I, check_it), Vs).
+test(duplicate_id_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [Item|Rest]),
+    plan_check(T, Pred, [Item, Item|Rest], Vs),
+    Item = plan_item(I, _, _, _, _, _),
+    memberchk(duplicate_item_id(I), Vs).
+test(unknown_action_rejected, [nondet]) :-
+    hm05_plan(T, Pred, [plan_item(I, F, _, P, Pre, V)|Rest]),
+    plan_check(T, Pred, [plan_item(I, F, a_pray, P, Pre, V)|Rest], Vs),
+    memberchk(unknown_action(I, a_pray), Vs).
+% Every generated plan of the handmade cases stays valid.
+test(generated_plans_still_valid, [forall(( case(C, _, _), sub_atom(C, 0, _, _, hm_) ))]) :-
+    full_config(Cfg), diagnose(C, Cfg, R),
+    R = result(_, St, _, _, _, Plan),
+    (   St == diagnosed
+    ->  predicted_faults(R, Pred), symptom_table(C, [], T),
+        plan_check(T, Pred, Plan, Vs), Vs == []
+    ;   Plan == []
+    ).
+
+:- end_tests(planner_structure).

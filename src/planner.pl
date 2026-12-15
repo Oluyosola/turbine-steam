@@ -259,10 +259,67 @@ actions_for(Faults, Ids) :-
 %  empty_plan, not_diagnosed(Id, F), unknown_action(Id, A), priority_too_low(Id, P, Req),
 %  no_prerequisites(Id), unverifiable(Id), safety(Id, Constraint),
 %  too_few_actions(F).
+%  Structural violations (Phase 1.1, AUD-04), so that a malformed plan cannot
+%  pass because a lookup silently fails: malformed_plan (not a proper list),
+%  malformed_item(Item) (not a ground plan_item/6), duplicate_item_id(Id),
+%  unknown_priority(Id, P), invalid_prerequisites(Id) (not a proper list),
+%  unknown_prerequisite(Id, P) (not in the prerequisite vocabulary of
+%  prerequisites/2), malformed_verification(Id, Entry).
+%  This is structural validation only, not an engineering approval of the plan.
 plan_check(Table, Faults, Plan, Violations) :-
     abnormal_keys(Table, Keys),
-    findall(V, plan_violation(Table, Faults, Keys, Plan, V), V0),
+    (   is_list(Plan)
+    ->  include(well_formed_item, Plan, Items),
+        findall(V, plan_violation(Table, Faults, Keys, Items, V), V1),
+        findall(V, structural_violation(Plan, V), V2),
+        append(V1, V2, V0)
+    ;   V0 = [malformed_plan]
+    ),
     sort(V0, Violations).
+
+%  well_formed_item(+Item): a ground plan_item/6 whose prerequisites and
+%  verifications are lists. Only such items are checked by plan_violation/5;
+%  every other item is reported by structural_violation/2.
+well_formed_item(Item) :-
+    Item = plan_item(_, _, _, _, Pre, Ver),
+    ground(Item),
+    is_list(Pre),
+    is_list(Ver).
+
+%! structural_violation(+Plan, -Violation) is nondet.
+%  Violations of the form of the plan (Phase 1.1, AUD-04); see plan_check/4.
+structural_violation(Plan, malformed_item(Item)) :-
+    member(Item, Plan),
+    \+ ( Item = plan_item(_, _, _, _, _, _), ground(Item) ).
+structural_violation(Plan, duplicate_item_id(Id)) :-
+    findall(Id0, member(plan_item(Id0, _, _, _, _, _), Plan), Ids),
+    msort(Ids, Sorted),
+    append(_, [Id, Id|_], Sorted).
+structural_violation(Plan, unknown_priority(Id, P)) :-
+    member(plan_item(Id, _, _, P, _, _), Plan),
+    ground(P),
+    \+ priority_rank(P, _).
+structural_violation(Plan, invalid_prerequisites(Id)) :-
+    member(plan_item(Id, _, _, _, Pre, _), Plan),
+    \+ ( is_list(Pre), ground(Pre) ).
+structural_violation(Plan, unknown_prerequisite(Id, P)) :-
+    member(plan_item(Id, _, _, _, Pre, _), Plan),
+    is_list(Pre),
+    member(P, Pre),
+    ground(P),
+    \+ known_prerequisite(P).
+structural_violation(Plan, malformed_verification(Id, E)) :-
+    member(plan_item(Id, _, _, _, _, Ver), Plan),
+    (   is_list(Ver)
+    ->  member(E, Ver),
+        \+ ( E = verify(K, C), ground(K), ground(C) )
+    ;   E = Ver
+    ).
+
+%  The prerequisite vocabulary: every term used in prerequisites/2 (only used under \+).
+known_prerequisite(P) :-
+    prerequisites(_, Ps),
+    memberchk(P, Ps).
 
 %! plan_violation(+Table, +Faults, +AbnormalKeys, +Plan, -Violation) is nondet.
 %  One violation of the SPEC 7 validity conditions; see plan_check/4.
