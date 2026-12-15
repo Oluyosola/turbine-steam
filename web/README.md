@@ -1,7 +1,7 @@
 # Web test interface
 
 A browser interface for testing the expert system, served by SWI-Prolog itself (`library(http)`).
-It calls the frozen diagnostic engine; it adds no diagnostic knowledge and changes no rule, threshold, weight, data set or result.
+It calls the diagnostic engine in `src/` directly and adds no diagnostic knowledge of its own.
 
 ## What a tester can do
 

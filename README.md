@@ -2,6 +2,8 @@
 
 MSc KRR Mini-Project 15: *Development of an Explainable Prolog-Based Expert System for Industrial Steam Turbine Fault Diagnosis and Corrective Maintenance Planning.*
 
+by Oluyosola Olamijulo
+
 The system diagnoses faults of an industrial condensing steam turbine from process measurements, explains every conclusion, and proposes a corrective-maintenance plan. It is written entirely in SWI-Prolog. It covers 13 fault classes, including normal operation, and has 25 observation variables and 24 Horn-clause mechanism rules.
 
 The engine combines:
@@ -62,7 +64,7 @@ swipl -g "headline_table('results/check')" -t halt experiments/headline_table.pl
 swipl -g "strict_compare('results/v3', 'results/check')" -t halt experiments/strict_compare.pl
 ```
 
-The first command reruns every experiment into a new folder; the runner refuses to write into an existing results folder. The second builds the headline table from the new results. The third compares the new folder with the frozen results cell by cell, skipping timing. Every result file should be identical (or identical apart from timing); the only files it lists as missing are earlier comparison reports kept in `results/v3/`. Delete the check folder afterwards.
+The first command reruns every experiment into a new folder; the runner refuses to write into an existing results folder. The second builds the headline table from the new results. The third compares the new folder with the stored results in `results/v3/` cell by cell, skipping timing. Every result file should be identical (or identical apart from timing); the only files it lists as missing are earlier comparison reports kept in `results/v3/`. Delete the check folder afterwards.
 
 Before it runs, the runner recomputes the SHA-256 of `data/cases_locked.pl` in Prolog. It stops if the checksum differs from `VERSION`.
 
