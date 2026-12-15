@@ -37,7 +37,7 @@ Rules for entering data:
 - Always state the regime. It is never inferred, and the defaults depend on it.
 - Leave a variable out if it was not measured. Never enter 0 or −1 for "missing". A missing variable is `unknown`, never normal.
 - Leave a flag out if its state is not known. A missing `drain_alarm` is `unknown`, not `false`.
-- Units are those of `ENGINEERING_DICTIONARY.md` §3 (bar(a), kPa(a), degC, rpm, mm/s, and so on).
+- Units are those of the variable table in `src/ontology.pl` (`variable/5`): bar(a), kPa(a), degC, rpm, mm/s, and so on. The web page shows them next to each field.
 
 ## Example queries
 

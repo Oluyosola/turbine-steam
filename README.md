@@ -62,7 +62,7 @@ swipl -g "headline_table('results/check')" -t halt experiments/headline_table.pl
 swipl -g "strict_compare('results/v3', 'results/check')" -t halt experiments/strict_compare.pl
 ```
 
-The first command reruns every experiment into a new folder; the runner refuses to write into an existing results folder. The second builds the headline table from the new results. The third compares the new folder with the frozen results cell by cell, skipping timing. Every result file should be identical (or identical apart from timing); the only files it lists as missing are the earlier comparison reports kept in `results/v3/`. Delete the check folder afterwards.
+The first command reruns every experiment into a new folder; the runner refuses to write into an existing results folder. The second builds the headline table from the new results. The third compares the new folder with the frozen results cell by cell, skipping timing. Every result file should be identical (or identical apart from timing); the only files it lists as missing are earlier comparison reports kept in `results/v3/`. Delete the check folder afterwards.
 
 Before it runs, the runner recomputes the SHA-256 of `data/cases_locked.pl` in Prolog. It stops if the checksum differs from `VERSION`.
 
@@ -75,30 +75,15 @@ The repository contains a `Dockerfile`, pinned to SWI-Prolog 10.1.5, and a Rende
 | Topic | File |
 |---|---|
 | Using the system | `USER_GUIDE.md` |
-| Build specification | `SPEC.md` |
-| Engineering knowledge: variables, thresholds, equations, fault signatures, design decisions | `ENGINEERING_DICTIONARY.md` |
-| Rules and predicates (generated) | `docs/RULES.md`, `docs/PREDICATES.md` |
+| Web test page | `web/README.md` |
 | Dataset format | `data/schema.md` |
-| Original MSc framework and independent audit | `docs/reference/` |
-| Framework requirements and compliance | `docs/ACADEMIC_REQUIREMENTS_MATRIX.md` |
-| Audit findings and the five Phase 1.1 corrections | `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md` |
-| Implementation freeze and final verification | `docs/IMPLEMENTATION_FREEZE.md` |
-| Evidence for the report | `docs/ACADEMIC_REPORT_EVIDENCE.md`, `docs/REPORT_WRITING_HANDOVER.md` |
-| Literature plan | `docs/LITERATURE_RESEARCH_BRIEF.md`, `docs/literature/` |
-| Equations, metrics, noise model, multi-fault failures | `docs/EQUATION_AUDIT.md`, `docs/METRICS_AUDIT.md`, `docs/NOISE_MODEL_REVIEW.md`, `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` |
-| Deviations from the specification | `docs/SPEC_DEVIATION_REGISTER.md` |
-| Development record | `docs/CHANGELOG.md`, `docs/TEST_LOG.md` |
+| Environment and locked-set checksum | `VERSION` |
 
-## Results directories
+## Results
 
-| Directory | Content |
-|---|---|
-| `results/` (files directly in it, `dev/`, `traces/`) | Historical results of 2026-12-04, never rewritten |
-| `results/v2/` | Phase 1 results: historical columns plus per-class accuracy and ambiguity-aware metrics; analyses in `analysis/` and `noise_review/` |
-| `results/v3/` | **Current results** (Phase 1.1): diagnostic metrics identical to `results/v2/` in every cell; corrected plans for tied conclusions; traces with consistency provenance; re-measured timing |
-| `results/repro_20261214/` | The historical output set recomputed on 2026-12-14 (identical in every non-timing field) |
+`results/v3/` holds the results of the final version: every metric, confusion matrix, ablation, sensitivity and timing table, and the full trace of every case.
 
-Files in each results directory:
+Files in `results/v3/`:
 
 | File | Content |
 |---|---|
@@ -136,11 +121,8 @@ web/          web test page: server.pl (SWI-Prolog HTTP server), index.html, REA
 data/         generator.pl, cases_handmade.pl, cases_dev.pl, cases_locked.pl, schema.md,
               handmade_builder.pl
 tests/        run_tests.pl and 15 test_*.pl files (+ case_builder.pl helper)
-experiments/  run_all.pl, configs.pl, metrics.pl, export_tex.pl, validation.pl,
-              strict_compare.pl, multi_fault_analysis.pl, noise_review.pl, and others
-results/      generated results (see above)
-docs/         documentation (see above); reference/ holds the framework and the audit
+experiments/  run_all.pl, configs.pl, metrics.pl, export_tex.pl, headline_table.pl,
+              strict_compare.pl
+results/v3/   results of the final version (see above)
 Dockerfile, render.yaml   deployment of the web page
 ```
-
-`docs/PREDICATES.md` and `docs/RULES.md` are generated with `swipl -g gen_docs -t halt docs/gen_docs.pl`.

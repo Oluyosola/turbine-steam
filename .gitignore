@@ -1,2 +1,20 @@
 .DS_Store
 *.swp
+
+# Kept locally, not published
+docs/
+SPEC.md
+ENGINEERING_DICTIONARY.md
+/results/*.csv
+/results/*.tex
+results/v2/
+results/repro_*/
+results/validation/
+results/traces/
+results/dev/
+experiments/check_doc_claims.pl
+experiments/validation.pl
+experiments/component_fingerprints.pl
+experiments/interpolation_check.pl
+experiments/noise_review.pl
+experiments/multi_fault_analysis.pl

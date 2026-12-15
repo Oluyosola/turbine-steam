@@ -1,9 +1,0 @@
-test,n,strict_exact_match,exact_match,unambiguous_accuracy,ambiguous_hit_rate,ambiguity_rate,abstention_rate,insufficient_rate,inconsistent_rate,mean_tie_size,uniform_choice_exact,n_normal,n_single,n_unambiguous_multi,n_alt_single,n_alt_multi,n_insufficient_evidence,n_inconsistent_observations
-A,10,1,1,1,na,0,0,0,0,na,1,10,0,0,0,0,0,0
-B,48,0.9792,0.9792,1,1,0.0208,0,0,0,2,0.9896,0,47,0,1,0,0,0
-C,12,0.5833,0.5833,0.5833,na,0,0,0,0,na,0.5833,0,4,8,0,0,0,0
-D,8,0.875,0.875,1,1,0.125,0,0,0,2,0.9375,0,7,0,1,0,0,0
-E,10,0.7,0.7,0.875,na,0,0.2,0.2,0,na,0.7,6,2,0,0,0,2,0
-F,10,0.8,0.8,0.8,na,0,0,0,0,na,0.8,4,5,1,0,0,0,0
-G,6,1,1,1,na,0,0,0,0,na,1,0,4,2,0,0,0,0
-H,8,1,1,1,na,0,0,0,0,na,1,0,8,0,0,0,0,0
