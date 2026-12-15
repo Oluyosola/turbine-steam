@@ -59,8 +59,10 @@ case_outcome(C, config(Modes, Opts0), _, outcome(C, Label, Pred, Info)) :-
     ;   PlanFlag = true,
         default_options(Defs), merge_options(Opts0, Defs, Opts),
         symptom_table(C, Opts, Table),
-        ( plan_check(Table, Pred, Plan, []) -> Valid = true ; Valid = false ),
-        findall(A, member(plan_item(_, _, A, _, _, _), Plan), A0), sort(A0, As),
+        R = result(_, _, Diags, _, _, _),
+        ( plan_check_diagnoses(Table, Diags, Plan, []) -> Valid = true ; Valid = false ),   % Phase 1.1, AUD-10
+        plan_items(Plan, PlanItems),
+        findall(A, member(plan_item(_, _, A, _, _, _), PlanItems), A0), sort(A0, As),
         expected_actions(C, Exp),
         ( As == Exp -> Match = true ; Match = false )
     ),

@@ -18,7 +18,9 @@ Result = result(CaseId, Status, Diagnoses, Ranked, Trace, Plan):
   Ranked     every surviving candidate as Score-FaultSet, best first. Score is
              the relative confidence C (eq. 31), or unscored with evidence(off)
   Trace      list of step/2 terms; [] with explain(off)
-  Plan       plan_item/6 terms for the predicted faults; [] unless diagnosed
+  Plan       plan_item/6 terms for the predicted faults; [] unless diagnosed.
+             For tied hypotheses: items for the common faults plus one
+             alternative_plan/5 term (planner.pl, Phase 1.1, AUD-10)
 
 Steps that SPEC 6 writes with more than two arguments are wrapped so every
 step is step/2: step(consistency, consistency(conflicts(Cs), rejected(Rs))),
@@ -88,7 +90,7 @@ diagnose(C, config(Modes, Opts0), Result) :-
     predicted_faults(R0, Pred),
     basis(Pred, Fired, Abd, Cons, Basis),
     (   Status == diagnosed
-    ->  make_plan(C, Table, Pred, Basis, Plan)
+    ->  make_plan_for_diagnoses(C, Table, Diagnoses, Basis, Plan)   % Phase 1.1, AUD-10
     ;   Plan = []
     ),
     (   option(explain(on), Opts)
@@ -277,7 +279,8 @@ build_trace(t(C, Modes, Opts, Table, Fired, Abd, Cons, Rejected, Ranked,
     unexplained_steps(Present, Diagnoses, UnexSteps),
     findall(S, tab_status(Table, S, borderline), Watch),
     (   Diagnoses = [_, _|_] -> Amb = true ; Amb = false ),
-    findall(Id, member(plan_item(Id, _, _, _, _, _), Plan), PlanIds),
+    plan_items(Plan, PlanItems),
+    findall(Id, member(plan_item(Id, _, _, _, _, _), PlanItems), PlanIds),
     (   Status == diagnosed
     ->  PlanSteps = [step(plan, PlanIds), step(plan_basis, Basis)]
     ;   PlanSteps = []

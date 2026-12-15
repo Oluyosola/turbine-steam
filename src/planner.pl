@@ -3,9 +3,12 @@
             prerequisites/2,
             safety_constraint/2,
             make_plan/5,
+            make_plan_for_diagnoses/5,
+            plan_items/2,
             required_priority/3,
             priority_rank/2,
             plan_check/4,
+            plan_check_diagnoses/4,
             plan_valid/2,
             actions_for/2,
             abnormal_keys/2,
@@ -21,6 +24,26 @@ severe present symptom the fault causes plus per-class minimums.
 
 The actions are generic decision support for the reference machine. They are
 not OEM procedures (see disclaimer/1).
+
+Ambiguous conclusions (Phase 1.1, AUD-10). When the conclusion is a group of
+tied alternative hypotheses, their union is not a set of confirmed
+simultaneous faults. make_plan_for_diagnoses/5 then gives plan_item/6 terms
+only for the faults common to every hypothesis, followed by one
+
+    alternative_plan(Hypotheses, Common, Conditional, Discriminating, Safety)
+
+  Conditional     [conditional(Hypothesis, Items)]: the corrective actions of
+                  the faults that only that hypothesis contains; to be done
+                  only if that hypothesis is confirmed
+  Discriminating  [discriminate(Item, measure(Vars))]: the inspect/confirm
+                  actions of those faults, which can be done now, and the
+                  missing or untrusted measurements that would resolve the
+                  ambiguity
+  Safety          safety([hold_corrective_until_confirmed | safety(Action, C)...])
+
+An unambiguous conclusion gives exactly the plan of make_plan/5. Every item is
+advisory decision support; nothing here is an authorised maintenance
+instruction.
 */
 
 :- use_module(case_db).
@@ -183,6 +206,102 @@ make_plan(C, Table, Faults, _Basis, Plan) :-
     keysort(Keyed, Sorted),
     number_items(Sorted, 1, Plan).
 
+%! make_plan_for_diagnoses(+Case, +Table, +Diagnoses, +Basis, -Plan) is det.
+%  The plan for a conclusion. One fault set (or none): make_plan/5 on its
+%  faults. Several tied hypotheses: the alternative plan described in the
+%  module comment (Phase 1.1, AUD-10).
+make_plan_for_diagnoses(C, Table, Diagnoses, Basis, Plan) :-
+    (   Diagnoses = [_, _|_]
+    ->  alternative_plan(C, Table, Diagnoses, Basis, Plan)
+    ;   append(Diagnoses, F0), sort(F0, Faults),
+        make_plan(C, Table, Faults, Basis, Plan)
+    ).
+
+alternative_plan(C, Table, Hyps0, Basis, Plan) :-
+    maplist(sort, Hyps0, Hyps),
+    common_faults(Hyps, Common),
+    make_plan(C, Table, Common, Basis, Direct),
+    length(Direct, K),
+    regime_of(C, R),
+    findall(F, ( member(H, Hyps), member(F, H), \+ memberchk(F, Common) ), E0),
+    sort(E0, Extra),
+    findall(Rank-disc(F, A, P, Pre, Ver, Vars),
+            ( member(F, Extra),
+              required_priority(Table, F, P), priority_rank(P, Rank),
+              verification(Table, R, F, Ver),
+              action(F, A, inspect, _), prerequisites(A, Pre),
+              resolving_measurements(Table, F, Vars) ),
+            DK),
+    keysort(DK, DS),
+    K1 is K + 1,
+    number_discriminating(DS, K1, Disc, K2),
+    findall(conditional(H, Items),
+            ( member(H, Hyps),
+              findall(Rank-plan_item(F, A, P, Pre, Ver),
+                      ( member(F, H), \+ memberchk(F, Common),
+                        required_priority(Table, F, P), priority_rank(P, Rank),
+                        verification(Table, R, F, Ver),
+                        action(F, A, correct, _), prerequisites(A, Pre) ),
+                      CK),
+              keysort(CK, CS),
+              Items = CS ),
+            Cond0),
+    number_conditionals(Cond0, K2, Cond, _),
+    findall(safety(A, Con),
+            ( ( member(conditional(_, Is), Cond), member(plan_item(_, _, A, _, _, _), Is)
+              ; member(discriminate(plan_item(_, _, A, _, _, _), _), Disc) ),
+              safety_constraint(A, Con) ),
+            SC0),
+    sort(SC0, SC),
+    append(Direct, [alternative_plan(Hyps, Common, Cond, Disc,
+                                     safety([hold_corrective_until_confirmed|SC]))], Plan).
+
+common_faults([H|Hs], Common) :-
+    foldl([X, A0, A]>>intersection(A0, X, A), Hs, H, Common).
+
+number_discriminating([], N, [], N).
+number_discriminating([_-disc(F, A, P, Pre, Ver, Vars)|T], N, [discriminate(plan_item(Id, F, A, P, Pre, Ver), measure(Vars))|Ds], N2) :-
+    format(atom(Id), 'pi_~w', [N]),
+    N1 is N + 1,
+    number_discriminating(T, N1, Ds, N2).
+
+number_conditionals([], N, [], N).
+number_conditionals([conditional(H, Keyed)|T], N, [conditional(H, Items)|Cs], N2) :-
+    number_items_from(Keyed, N, Items, N1),
+    number_conditionals(T, N1, Cs, N2).
+
+number_items_from([], N, [], N).
+number_items_from([_-plan_item(F, A, P, Pre, Ver)|T], N, [plan_item(Id, F, A, P, Pre, Ver)|Is], N2) :-
+    format(atom(Id), 'pi_~w', [N]),
+    N1 is N + 1,
+    number_items_from(T, N1, Is, N2).
+
+%  resolving_measurements(+Table, +Fault, -Vars): the missing or untrusted
+%  inputs of the fault's mechanism-group symptoms whose status is unknown.
+resolving_measurements(Table, F, Vars) :-
+    findall(V,
+            ( mechanism(_, F, Ss), member(S, Ss),
+              tab_status(Table, S, unknown),
+              tab_detail(Table, S, detail(_, _, Notes)),
+              (   member(missing(Ms), Notes), member(V, Ms)
+              ;   member(discounted(_, Pairs), Notes), member(V-_, Pairs)
+              ) ),
+            V0),
+    sort(V0, Vars).
+
+%! plan_items(+Plan, -Items) is det.
+%  Every plan_item/6 of Plan, including those inside an alternative_plan.
+plan_items(Plan, Items) :-
+    findall(I,
+            ( member(E, Plan),
+              (   E = plan_item(_, _, _, _, _, _), I = E
+              ;   E = alternative_plan(_, _, Cond, Disc, _),
+                  (   member(conditional(_, Is), Cond), member(I, Is)
+                  ;   member(discriminate(I, _), Disc)
+                  )
+              ) ),
+            Items).
+
 number_items([], _, []).
 number_items([_-plan_item(F, A, P, Pre, Ver)|T], N, [plan_item(Id, F, A, P, Pre, Ver)|Is]) :-
     format(atom(Id), 'pi_~w', [N]),
@@ -266,16 +385,74 @@ actions_for(Faults, Ids) :-
 %  unknown_prerequisite(Id, P) (not in the prerequisite vocabulary of
 %  prerequisites/2), malformed_verification(Id, Entry).
 %  This is structural validation only, not an engineering approval of the plan.
+%  A plan for tied hypotheses (alternative_plan/5, AUD-10) is checked item by
+%  item including its nested items, and also by alternative_violation/3:
+%  unconditional_alternative(Id, F) (a top-level item for a fault that not
+%  every hypothesis contains), conditional_not_corrective(Id),
+%  discriminating_not_inspect(Id), misplaced_conditional(Id, F) and
+%  malformed_alternative_plan.
 plan_check(Table, Faults, Plan, Violations) :-
     abnormal_keys(Table, Keys),
     (   is_list(Plan)
-    ->  include(well_formed_item, Plan, Items),
+    ->  plan_items(Plan, All),
+        include(well_formed_item, All, Items),
         findall(V, plan_violation(Table, Faults, Keys, Items, V), V1),
-        findall(V, structural_violation(Plan, V), V2),
-        append(V1, V2, V0)
+        findall(V, structural_violation(Plan, All, V), V2),
+        findall(V, alternative_violation(Faults, Plan, V), V3),
+        append([V1, V2, V3], V0)
     ;   V0 = [malformed_plan]
     ),
     sort(V0, Violations).
+
+%! plan_check_diagnoses(+Table, +Diagnoses, +Plan, -Violations) is det.
+%  plan_check/4 against a conclusion. In addition, a conclusion with several
+%  tied hypotheses must be planned as alternatives: ambiguity_flattened if the
+%  plan has no alternative_plan, hypotheses_mismatch if its hypotheses differ
+%  from Diagnoses (Phase 1.1, AUD-10).
+plan_check_diagnoses(Table, Diagnoses, Plan, Violations) :-
+    append(Diagnoses, F0), sort(F0, Faults),
+    plan_check(Table, Faults, Plan, V1),
+    findall(V, ambiguity_violation(Diagnoses, Plan, V), V2),
+    append(V1, V2, V0),
+    sort(V0, Violations).
+
+ambiguity_violation([_, _|_], Plan, ambiguity_flattened) :-
+    is_list(Plan),
+    \+ memberchk(alternative_plan(_, _, _, _, _), Plan).
+ambiguity_violation(Ds, Plan, hypotheses_mismatch) :-
+    is_list(Plan),
+    memberchk(alternative_plan(Hyps, _, _, _, _), Plan),
+    maplist(sort, Ds, D1), sort(D1, D2),
+    sort(Hyps, H2),
+    D2 \== H2.
+
+alternative_violation(_, Plan, malformed_alternative_plan) :-
+    member(E, Plan),
+    E = alternative_plan(_, _, _, _, _),
+    \+ well_formed_alternative(E).
+alternative_violation(_, Plan, unconditional_alternative(Id, F)) :-
+    memberchk(alternative_plan(_, Common, _, _, _), Plan),
+    member(plan_item(Id, F, _, _, _, _), Plan),
+    \+ memberchk(F, Common).
+alternative_violation(_, Plan, conditional_not_corrective(Id)) :-
+    memberchk(alternative_plan(_, _, Cond, _, _), Plan),
+    member(conditional(_, Is), Cond), member(plan_item(Id, F, A, _, _, _), Is),
+    \+ action(F, A, correct, _).
+alternative_violation(_, Plan, misplaced_conditional(Id, F)) :-
+    memberchk(alternative_plan(_, Common, Cond, _, _), Plan),
+    member(conditional(H, Is), Cond), member(plan_item(Id, F, _, _, _, _), Is),
+    (   \+ memberchk(F, H) ; memberchk(F, Common) ).
+alternative_violation(_, Plan, discriminating_not_inspect(Id)) :-
+    memberchk(alternative_plan(_, _, _, Disc, _), Plan),
+    member(discriminate(plan_item(Id, F, A, _, _, _), _), Disc),
+    \+ action(F, A, inspect, _).
+
+well_formed_alternative(alternative_plan(Hyps, Common, Cond, Disc, safety(SL))) :-
+    is_list(Hyps), Hyps = [_, _|_], maplist(is_list, Hyps),
+    is_list(Common), is_list(Cond), is_list(Disc), is_list(SL),
+    forall(member(X, Cond), X = conditional(_, Is)), forall(member(conditional(_, Is), Cond), is_list(Is)),
+    forall(member(X, Disc), X = discriminate(_, measure(Vs))), forall(member(discriminate(_, measure(Vs)), Disc), is_list(Vs)),
+    memberchk(hold_corrective_until_confirmed, SL).
 
 %  well_formed_item(+Item): a ground plan_item/6 whose prerequisites and
 %  verifications are lists. Only such items are checked by plan_violation/5;
@@ -286,29 +463,34 @@ well_formed_item(Item) :-
     is_list(Pre),
     is_list(Ver).
 
-%! structural_violation(+Plan, -Violation) is nondet.
+%! structural_violation(+Plan, +AllItems, -Violation) is nondet.
+%  AllItems = plan_items/2 of Plan (top-level and nested plan_item/6 terms).
 %  Violations of the form of the plan (Phase 1.1, AUD-04); see plan_check/4.
-structural_violation(Plan, malformed_item(Item)) :-
+structural_violation(Plan, _, malformed_item(Item)) :-
     member(Item, Plan),
-    \+ ( Item = plan_item(_, _, _, _, _, _), ground(Item) ).
-structural_violation(Plan, duplicate_item_id(Id)) :-
+    \+ ( Item = plan_item(_, _, _, _, _, _), ground(Item) ),
+    \+ Item = alternative_plan(_, _, _, _, _).
+structural_violation(_, All, malformed_item(Item)) :-       % nested items
+    member(Item, All),
+    \+ ground(Item).
+structural_violation(_, Plan, duplicate_item_id(Id)) :-
     findall(Id0, member(plan_item(Id0, _, _, _, _, _), Plan), Ids),
     msort(Ids, Sorted),
     append(_, [Id, Id|_], Sorted).
-structural_violation(Plan, unknown_priority(Id, P)) :-
+structural_violation(_, Plan, unknown_priority(Id, P)) :-
     member(plan_item(Id, _, _, P, _, _), Plan),
     ground(P),
     \+ priority_rank(P, _).
-structural_violation(Plan, invalid_prerequisites(Id)) :-
+structural_violation(_, Plan, invalid_prerequisites(Id)) :-
     member(plan_item(Id, _, _, _, Pre, _), Plan),
     \+ ( is_list(Pre), ground(Pre) ).
-structural_violation(Plan, unknown_prerequisite(Id, P)) :-
+structural_violation(_, Plan, unknown_prerequisite(Id, P)) :-
     member(plan_item(Id, _, _, _, Pre, _), Plan),
     is_list(Pre),
     member(P, Pre),
     ground(P),
     \+ known_prerequisite(P).
-structural_violation(Plan, malformed_verification(Id, E)) :-
+structural_violation(_, Plan, malformed_verification(Id, E)) :-
     member(plan_item(Id, _, _, _, _, Ver), Plan),
     (   is_list(Ver)
     ->  member(E, Ver),
@@ -358,6 +540,6 @@ plan_violation(_, Faults, _, Plan, too_few_actions(F)) :-
 plan_valid(C, Plan) :-
     engine:diagnose(C, config([deductive, abductive, consistency], [explain(off)]), R),
     R = result(C, _, _, _, _, _),
-    engine:predicted_faults(R, Faults),
+    R = result(C, _, Diagnoses, _, _, _),
     symptom_table(C, [], Table),
-    plan_check(Table, Faults, Plan, []).
+    plan_check_diagnoses(Table, Diagnoses, Plan, []).

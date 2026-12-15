@@ -175,13 +175,41 @@ conclusion_text(diagnosed, Ds, true, T) :-
 %! print_plan(+Stream, +Plan) is det.
 %  The maintenance plan, ending with the decision-support disclaimer.
 print_plan(S, Plan) :-
-    format(S, "Corrective-maintenance plan~n", []),
+    format(S, "Corrective-maintenance plan (advisory)~n", []),
     forall(member(plan_item(Id, F, A, P, Pre, Ver), Plan),
-           ( action(F, A, Kind, Desc),
-             format(S, "  ~w [~w] ~w (~w, ~w): ~w~n      prerequisites: ~w~n      verify: ~w~n",
-                    [Id, P, A, F, Kind, Desc, Pre, Ver]) )),
+           print_item(S, plan_item(Id, F, A, P, Pre, Ver))),
+    forall(member(alternative_plan(Hyps, Common, Cond, Disc, safety(SL)), Plan),
+           print_alternatives(S, Hyps, Common, Cond, Disc, SL)),
     disclaimer(D),
     format(S, "~w~n", [D]).
+
+print_item(S, plan_item(Id, F, A, P, Pre, Ver)) :-
+    action(F, A, Kind, Desc),
+    format(S, "  ~w [~w] ~w (~w, ~w): ~w~n      prerequisites: ~w~n      verify: ~w~n",
+           [Id, P, A, F, Kind, Desc, Pre, Ver]).
+
+%  Phase 1.1, AUD-10: tied hypotheses are alternatives, not simultaneous faults.
+print_alternatives(S, Hyps, Common, Cond, Disc, SL) :-
+    format(S, "~nThe diagnosis is ambiguous between the alternative hypotheses ~w.~n", [Hyps]),
+    format(S, "These are alternatives, not confirmed simultaneous faults. ", []),
+    (   Common == []
+    ->  format(S, "No fault is common to all of them.~n", [])
+    ;   format(S, "The items above concern ~w, common to all of them.~n", [Common])
+    ),
+    format(S, "Do now, to resolve the ambiguity:~n", []),
+    forall(member(discriminate(Item, measure(Vs)), Disc),
+           ( print_item(S, Item),
+             (   Vs == [] -> true
+             ;   format(S, "      measure or restore: ~w~n", [Vs])
+             ) )),
+    forall(member(conditional(H, Items), Cond),
+           ( format(S, "Only if hypothesis ~w is confirmed:~n", [H]),
+             forall(member(I, Items), print_item(S, I)) )),
+    format(S, "Safety: no corrective action of an unconfirmed hypothesis is to be executed", []),
+    findall(A-C, member(safety(A, C), SL), ACs),
+    (   ACs == [] -> format(S, ".~n", [])
+    ;   format(S, "; constraints: ~w.~n", [ACs])
+    ).
 
 %! write_trace_term(+File, +Result) is det.
 %  Writes the result, including its trace, as a Prolog term to File.
