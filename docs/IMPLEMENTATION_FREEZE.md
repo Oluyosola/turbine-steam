@@ -45,4 +45,5 @@ Phase 1.1 commits: `dec2b39` baseline; `3833426` fingerprints; `02dc012` AUD-06;
 
 ## 4. Freeze commit
 
-Recorded after committing; see the line below and `git log`.
+
+Freeze commit: `0175f45` (adds this file, the handover documents and the reference documents). No commit after it changes code, data or results.
