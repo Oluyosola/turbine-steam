@@ -71,3 +71,62 @@ test(edge_values_never_raise, [forall(( member(R, [full_load, startup, trip_test
     catch(runs_cleanly(t_nd), E, ( print_message(error, E), fail )).
 
 :- end_tests(numeric_domain).
+
+:- use_module('../src/steam_props').
+
+/*  Phase 1.1, AUD-08: wet-region vapour quality must satisfy 0 =< x =< 1.
+    Values outside are not clamped. Invalid inputs are distinguished from
+    physically possible states outside the supported property model.
+*/
+
+sat8(Sf, Sfg) :- sat_low_pressure(8, _, _, _, Sf, Sfg).
+
+:- begin_tests(steam_domain).
+
+% Reproduced audit case: s_in below s_f gave x = -0.038 and an enthalpy.
+test(negative_quality_rejected, [fail]) :-
+    isentropic_exhaust_enthalpy(0.3, 8, _, _).
+test(negative_quality_classified) :-
+    exhaust_state(0.3, 8, S), S == outside_model(compressed_liquid).
+test(zero_quality_accepted) :-
+    sat8(Sf, _),
+    isentropic_exhaust_enthalpy(Sf, 8, H, X),
+    X =:= 0, abs(H - 173.85) < 1e-9.
+test(unit_quality_accepted) :-                 % s_in = s_g, up to float rounding of (s_g - s_f)/s_fg
+    sat8(Sf, Sfg), Sg is Sf + Sfg,
+    exhaust_state(Sg, 8, wet(H, X)),
+    abs(X - 1) < 1e-12, abs(H - (173.85 + 2403.1)) < 1e-6.
+test(above_unit_quality_rejected, [fail]) :-
+    sat8(Sf, Sfg), S is Sf + Sfg * 1.01,
+    isentropic_exhaust_enthalpy(S, 8, _, _).
+test(above_unit_quality_classified) :-
+    exhaust_state(9.0, 8, S), S == outside_model(superheated_vapour).
+test(pressure_outside_table) :-
+    exhaust_state(6.8, 60, S), S == outside_model(pressure_outside_table),
+    \+ isentropic_exhaust_enthalpy(6.8, 60, _, _).
+test(invalid_inputs) :-
+    exhaust_state(6.8, 0, S1), S1 == invalid(non_positive_pressure),
+    exhaust_state(6.8, -2, S2), S2 == invalid(non_positive_pressure),
+    exhaust_state(abc, 8, S3), S3 == invalid(non_numeric),
+    exhaust_state(6.8, _, S4), S4 == invalid(non_numeric).
+% No clamping: a wet result is exactly eq. 45 with the computed x.
+test(no_clamping) :-
+    exhaust_state(6.8183, 8, wet(H, X)),
+    sat8(Sf, Sfg), X =:= (6.8183 - Sf) / Sfg,
+    H =:= 173.85 + X * 2403.1.
+test(design_point_unchanged) :-
+    exhaust_state(6.81832, 8, wet(_, X)), abs(X - 0.8155) < 1e-3.
+
+:- end_tests(steam_domain).
+
+:- begin_tests(steam_domain_in_diagnosis, [setup(load_handmade_n)]).
+
+% A state outside the property model leaves the dependent indicators
+% unavailable and their symptoms unknown; the diagnosis still completes.
+test(outside_model_makes_power_residual_unknown) :-
+    make_case(t_sd, full_load, [p_ex=60], []),         % above the 50 kPa table
+    \+ indicator(t_sd, h_ex_s, _),
+    symptom(t_sd, power_residual_high, unknown),
+    runs_cleanly(t_sd).
+
+:- end_tests(steam_domain_in_diagnosis).

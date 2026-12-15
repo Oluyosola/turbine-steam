@@ -2,7 +2,8 @@
           [ sat_low_pressure/6,
             tsat_high_pressure/2,
             superheated/4,
-            isentropic_exhaust_enthalpy/4
+            isentropic_exhaust_enthalpy/4,
+            exhaust_state/3
           ]).
 
 /** <module> Small steam-property tables with linear interpolation (eqs. 45, 46)
@@ -99,10 +100,33 @@ bracket([_|Rest], X, X0, X1) :-
 
 %! isentropic_exhaust_enthalpy(+S_in, +Pex_kPa, -H_ex_s, -X_s) is semidet.
 %  Eq. 45: h_ex,s = h_f + x_s h_fg with x_s = (s_in - s_f)/s_fg.
-%  Fails if the expansion ends outside the wet region (x_s > 1).
+%  Succeeds only inside the wet region, 0 =< x_s =< 1 (both ends included).
+%  Fails otherwise; exhaust_state/3 says why. No value is clamped (Phase 1.1, AUD-08).
 %  Example: isentropic_exhaust_enthalpy(6.8183, 8, H, X) gives H = 2133.5, X = 0.8155 (approx.).
 isentropic_exhaust_enthalpy(Sin, Pex, Hs, Xs) :-
-    sat_low_pressure(Pex, _, Hf, Hfg, Sf, Sfg),
-    Xs is (Sin - Sf) / Sfg,
-    Xs =< 1.0,
-    Hs is Hf + Xs * Hfg.
+    exhaust_state(Sin, Pex, wet(Hs, Xs)).
+
+%! exhaust_state(+S_in, +Pex_kPa, -State) is det.
+%  Classifies the end state of an isentropic expansion to Pex:
+%    wet(H, X)                     0 =< X =< 1, H from eq. 45
+%    outside_model(compressed_liquid)   X < 0: s_in below s_f; a real state, not wet
+%    outside_model(superheated_vapour)  X > 1: s_in above s_g; a real state, not wet
+%    outside_model(pressure_outside_table)  Pex outside the 5-50 kPa saturation table
+%    invalid(non_numeric)          S_in or Pex is not a number
+%    invalid(non_positive_pressure) Pex =< 0 kPa(a): not a physical absolute pressure
+%  "invalid" means the input cannot be a measurement; "outside_model" means a
+%  physically possible state that this small property model does not cover.
+%  Example: exhaust_state(0.3, 8, S) gives S = outside_model(compressed_liquid).
+exhaust_state(Sin, Pex, State) :-
+    (   \+ number(Sin) ; \+ number(Pex) )
+    ->  State = invalid(non_numeric)
+    ;   Pex =< 0
+    ->  State = invalid(non_positive_pressure)
+    ;   sat_low_pressure(Pex, _, Hf, Hfg, Sf, Sfg)
+    ->  X is (Sin - Sf) / Sfg,
+        (   X < 0   -> State = outside_model(compressed_liquid)
+        ;   X > 1.0 -> State = outside_model(superheated_vapour)
+        ;   H is Hf + X * Hfg, State = wet(H, X)
+        )
+    ;   State = outside_model(pressure_outside_table).
+
