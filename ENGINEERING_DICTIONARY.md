@@ -1,6 +1,6 @@
 # Engineering Dictionary — Steam-Turbine Fault Diagnosis Expert System
 
-Version 0.4.2 (2026-12-14). v0.4 added §8, the build decisions; v0.4.1 corrected the status of eqs. 16–17 (§5.3) and added the equation-audit reference (§5.11); v0.4.2 records the approved noise-model deviation (8.17), corrects 8.12 to match the generator and adds 8.20–8.21. Source for report Appendix C (variables and thresholds) and Appendix D (equations).
+Version 0.4.3 (2026-12-15). v0.4.3 adds 8.22–8.26 (Phase 1.1 audit corrections). Earlier: version 0.4.2 (2026-12-14). v0.4 added §8, the build decisions; v0.4.1 corrected the status of eqs. 16–17 (§5.3) and added the equation-audit reference (§5.11); v0.4.2 records the approved noise-model deviation (8.17), corrects 8.12 to match the generator and adds 8.20–8.21. Source for report Appendix C (variables and thresholds) and Appendix D (equations).
 
 **Changes from 0.2** (second pre-build review): band edges are defined (a limit value belongs to the less severe band, so N_r severe becomes "> 1.10 N_ref"); flags are now three-valued (`true`, `false` or missing = unknown); per-regime reference values (§4.5); the valve characteristic table for eq. 13 (§4.6); the core variable set for κ (§4.7); a symptom applicability table, so speed, valve, efficiency and power-residual symptoms are evaluated only in synchronised steady regimes (§4.8); exact definitions for the composite, vibration-order and flag-based symptoms (§4.9); the d2 critical-speed band and the d3 vacuum flag (§4.10); a coupled-variable rule for the generator (§7).
 
@@ -572,3 +572,26 @@ Points the build needed that v0.3 left open or stated in two conflicting places.
 - **Recommended correction for a future data-set version:** draw the T_in effect in the borderline band (465 ≤ T_in < 470 °C) and regenerate both data sets under a new generator version (e.g. `gen-1.1`) with a new locked-set checksum, keeping `gen-1.0` results as the historical record.
 
 **8.21 Logical sufficiency is not diagnostic completeness.** An abductive explanation H (§5.7, §6.3 rule 4) is *logically sufficient*: KB ∪ H entails every present symptom and is consistent with the observations. Subset-minimality then selects the smallest sufficient sets. A sufficient, minimal set need not be *diagnostically complete*: it need not contain every fault actually present. When one fault's primary symptom is a supporting symptom of another fault in the set, a subset that omits the first fault is still sufficient and is preferred. The 13 strict multiple-fault failures in the locked set are all of this kind (`docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7). The diagnostic engine is kept unchanged; the property is reported as a limitation of parsimonious covering as specified.
+
+**8.22 Numerical domains of the indicators (Phase 1.1, AUD-06; 2026-12-15).** An indicator is evaluated only inside the domain of its equation; outside it the indicator is *unavailable* (`indicator/3` fails), as for a missing input, and every symptom built on it is `unknown`. No value is substituted. Eq. 1 (pressure ratio) requires P_ex > 0 kPa(a); previously P_ex = 0 raised a division-by-zero error that ended the diagnosis. The other denominators were already guarded (ω > 0 for eq. 6; λ > 0 for eq. 15; ṁ_s > 0 for eq. 48; η_m Ẇ_t > 0 for eq. 47; max(·, ε) for eqs. 29, 50, 51). A physically impossible reading is still reported through `impossible_value` (F_I, §4.3), so an invalid measurement is never silently hidden.
+
+**8.23 Wet-region domain of eq. 45 (Phase 1.1, AUD-08; 2026-12-15).** The isentropic exhaust state is used only when its quality satisfies 0 ≤ x_s ≤ 1, both ends included. Outside that range no value is clamped. `steam_props:exhaust_state/3` distinguishes an **invalid input** (non-numeric value; absolute pressure ≤ 0) from a **valid physical state outside the supported property model** (x_s < 0, compressed liquid; x_s > 1, superheated exhaust; P_ex outside the 5–50 kPa saturation table). In both cases the dependent indicators are unavailable and their symptoms `unknown`. The steam-table values were not changed.
+
+**8.24 Plans for ambiguous conclusions (Phase 1.1, AUD-10; 2026-12-15).** When the conclusion is a group of tied hypotheses (§4.5 item 5), they are alternatives, and their union is not a set of confirmed simultaneous faults. The plan contains `plan_item/6` terms only for faults common to every hypothesis, followed by one `alternative_plan(Hypotheses, Common, Conditional, Discriminating, Safety)`:
+- the inspect/confirm actions of the other faults, to be done now, with the missing or untrusted measurements that would resolve the ambiguity (`discriminate/2`);
+- their corrective actions, each conditional on its own hypothesis being confirmed (`conditional/2`);
+- the safety hold `hold_corrective_until_confirmed`, plus the safety constraints of those actions.
+
+An unambiguous conclusion gets exactly the plan of earlier versions. `plan_check_diagnoses/4` rejects a plan that flattens an ambiguous conclusion. Every plan is advisory decision support, not an authorised maintenance instruction.
+
+**8.25 Structural plan validation (Phase 1.1, AUD-04; 2026-12-15).** `plan_check/4` rejects explicitly:
+- a plan that is not a list;
+- an item that is not a ground `plan_item/6`;
+- duplicate item ids;
+- an unknown priority;
+- prerequisites that are not a proper list, or that are outside the vocabulary of `prerequisites/2`;
+- malformed verification entries.
+
+Previously an unknown priority passed, because the priority lookup failed silently. Validity remains structural (SPEC 7). It is not an engineering approval of the plan.
+
+**8.26 Consistency-based provenance in explanations (Phase 1.1, AUD-09; 2026-12-15).** The trace records the consistency-mode diagnoses as `step(consistency_diagnoses, candidates(Ds))`, and `explanation_complete/1` accepts a fault as derived if it occurs in one of them, as it already did for fired rules and abductive candidates. A fault that occurs only in the conclusion is still not derived.

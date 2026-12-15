@@ -38,3 +38,19 @@ Approved decisions implemented as documentation only. No diagnostic rule, thresh
 | 2026-12-14 | `docs/MULTI_FAULT_FAILURE_ANALYSIS.md` §7; `docs/NOISE_MODEL_REVIEW.md` decision paragraph; README headline; `docs/executive_summary.md` (strict exact match primary; 300 words); handover, gap analysis and research traceability updated; `docs/TECHNICAL_VALIDATION_REPORT.md` §8 | Decisions 1–4 and 7 | No | — |
 | 2026-12-14 | Removed the empty folder `docs/archive` | Decision 5, after confirming it was empty (including hidden entries), untracked, absent from history and not ignored | No | — |
 | 2026-12-14 | `docs/validation/snapshot_phase1_closure.txt`, `environment_phase1_closure.txt`; `results/validation/behaviour_phase1_closure.csv` | Repeat the preservation checks | No | Identical to the baseline |
+
+## Phase 1.1: essential audit corrections (2026-12-15)
+
+Branch `phase-1.1-audit-remediation` from the Phase 1 reference `55295eb`. Five corrections authorised by the Phase 1.1 brief. No diagnostic rule, fault signature, threshold, evidence weight, ranking rule, data set or historical result was changed. Details: `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`.
+
+| Commit | Change | Reason | Affects scores? | Evidence |
+|---|---|---|---|---|
+| `dec2b39` | Baseline: `docs/validation/snapshot_phase1_1_baseline.txt`, `v2_checksums_phase1_1_baseline.txt` | Record the state before any change | No | Identical to the Phase 1 closure snapshot; 261 + 608 tests pass |
+| `3833426` | `experiments/component_fingerprints.pl`; baseline component hashes | Compare conclusions, rankings, traces and plans separately | No | Two runs identical (2,940 rows) |
+| `02dc012` | AUD-06: eq. 1 unavailable for P_ex ≤ 0; `tests/test_numeric_domain.pl` | Division by zero ended the diagnosis | No | Components unchanged |
+| `ca913db` | AUD-08: 0 ≤ x ≤ 1 in eq. 45; `steam_props:exhaust_state/3` | Negative vapour quality accepted | No | Components unchanged; data sets regenerate byte-identically (scratch) |
+| `05be572` | AUD-04: structural violations in `plan_check/4` | Unknown priority passed validation | No (PV unchanged) | Components unchanged; all generated plans valid |
+| `ff4cd9b` | AUD-09: `step(consistency_diagnoses, …)`; provenance in `explanation_complete/1` | Consistency-only explanation incomplete | No (ER unchanged) | Only C3–C6 traces changed, by the added step only |
+| `c916916` | AUD-10: `alternative_plan/5` for tied hypotheses; `plan_check_diagnoses/4`; `plan_items/2`; metrics use them | Alternatives were planned as simultaneous faults | No (PV and action match unchanged) | Plans and traces changed only for tied conclusions |
+| `b254c72` | `results/v3/`; `headline_table/1`; `experiments/validation.pl` excludes `results/v3/`; after-snapshot | Verification | No accuracy metric changed; timing only | `results/v3/comparison_with_v2.csv`, `comparison_with_historical.csv` |
+| (documentation commit) | Dictionary v0.4.3 (8.22–8.26); register D-19–D-24; this changelog; test log; gap analysis; research traceability; `docs/ESSENTIAL_AUDIT_REMEDIATION_REPORT.md`; `docs/ACADEMIC_REPORT_EVIDENCE.md`; `docs/PREDICATES.md` regenerated | Document the corrections and prepare the report evidence | No | `experiments/check_doc_claims.pl` |
