@@ -2,7 +2,7 @@
 
 MSc KRR Mini-Project 15: *Development of an Explainable Prolog-Based Expert System for Industrial Steam Turbine Fault Diagnosis and Corrective Maintenance Planning.*
 
-by Oluyosola Olamijulo
+by Olamijulo Oluyosola Elizabeth
 
 **Live test page:** https://turbine-es-tester.onrender.com (first load after a quiet period can take about a minute)
 
